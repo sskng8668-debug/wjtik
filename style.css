@@ -300,3 +300,15 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 .r3{opacity:.55}
 .bundle b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FFE6D2;font:700 20px "Readex";text-shadow:0 0 14px rgba(238,142,100,.55),0 1px 2px #000}
 .bundle b em{font-style:normal;color:#F4A57C}
+/* Discord contact window */
+.dcm{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(3,6,12,.72);backdrop-filter:blur(6px)}
+.dcm[hidden]{display:none}
+.dcm-card{position:relative;width:min(440px,100%);padding:30px 26px 24px;border-radius:22px;background:linear-gradient(160deg,#141b2b,#0b111d);border:1px solid rgba(238,142,100,.45);box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
+.dcm-card h3{font:600 22px "Readex";margin:0 0 8px}
+.dcm-card p{color:var(--mut,#b7b0a8);margin:0 0 16px;font-size:15px}
+.dcm-user{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 10px 10px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}
+.dcm-user b{font:600 22px "Geist Mono",monospace;color:#F4A57C}
+.dcm-card ol{text-align:right;margin:16px 0;padding-inline-start:20px;color:var(--mut,#b7b0a8);font-size:14.5px;line-height:1.9}
+.dcm-open{width:100%;justify-content:center}
+.dcm-x{position:absolute;top:10px;left:12px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#cfc8c0;font-size:26px;cursor:pointer}
+.dcm-x:hover{background:rgba(255,255,255,.08)}
