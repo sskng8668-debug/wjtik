@@ -229,3 +229,72 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 @media (max-width:700px){main>section{padding:64px 0}}
 .closing{min-height:auto;gap:96px;padding-top:120px}
 @media (max-width:700px){.mast{flex-direction:column;align-items:flex-start;gap:14px}.mast img{width:84px}.chips .chip{font-size:14px}}
+
+/* ===== the logo behind the whole site + gem shapes ===== */
+.bgart{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bglogo{position:absolute;left:50%;top:52%;width:min(78vh,760px);transform:translate(-50%,-50%);opacity:.075;filter:drop-shadow(0 0 60px rgba(238,142,100,.5))}
+.gems{position:absolute;inset:0;width:100%;height:100%}
+/* luxe cards: a thin fire-to-ice edge and a top shine */
+.card,.plan,.win{position:relative}
+.card::before,.plan::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(242,164,126,.55),rgba(255,255,255,.06) 35%,rgba(255,255,255,.04) 65%,rgba(127,203,234,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7;transition:opacity .25s}
+.card:hover::before,.plan:hover::before{opacity:1}
+.card::after{content:"";position:absolute;inset:0 20% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);pointer-events:none}
+.card:hover{box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 40px -18px rgba(238,142,100,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.win{box-shadow:0 40px 90px -30px rgba(0,0,0,.95),0 0 60px -20px rgba(127,203,234,.35)}
+/* eight front cards: 4 + 4 */
+.six{grid-template-columns:repeat(4,1fr)}
+.six .card .stage{height:200px}
+.phone.sm{width:104px;height:180px;border-radius:18px;border-width:4px}
+@media (max-width:1100px){.six{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.bglogo{width:90vw;opacity:.06}.gems{opacity:.6}.six .card .stage{height:140px}.phone.sm{width:76px;height:132px}}
+
+/* before / after clip */
+.ba{position:relative;height:100%;aspect-ratio:540/850;border-radius:12px;overflow:hidden;border:1px solid var(--gline);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.ba video{width:100%;height:100%;object-fit:cover;display:block}
+.ba::after{content:"";position:absolute;inset:0 auto 0 50%;width:2px;transform:translateX(-1px);background:linear-gradient(#F2A47E,#7FCBEA);box-shadow:0 0 10px rgba(242,164,126,.8)}
+.ba span{position:absolute;top:8px;font:500 12px "Readex";padding:2px 9px;border-radius:99px;background:rgba(7,11,20,.75);border:1px solid var(--gline)}
+.ba .b4{right:8px;color:#FFB4A8}.ba .af{left:8px;color:#9FE3C8}
+#tools .card .stage{height:380px}
+.tallpic{height:100%!important;width:auto;border-radius:10px;filter:none!important;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.six{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1100px){.six{grid-template-columns:repeat(2,1fr)}}
+/* pictures always whole inside their card */
+.card .stage>img{max-width:100%;max-height:312px}
+.six .card .stage>img{max-height:172px}
+#tools .card .stage>img{max-height:352px}
+.six .tallpic{height:172px!important}
+.six .ba{height:172px}
+#tools .ba{height:352px}
+.bglogo{opacity:.12}
+@media (max-width:700px){.six .card .stage>img,.six .tallpic,.six .ba{max-height:112px;height:112px!important}.card .stage>img{max-height:232px}#tools .ba{height:232px}.bglogo{opacity:.09}}
+/* bundle strip */
+.bundle{margin-top:22px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(238,142,100,.16),rgba(127,203,234,.10));border:1px solid rgba(238,142,100,.4);box-shadow:0 0 30px rgba(238,142,100,.15);max-width:620px}
+.bundle b{display:block;font:600 18px "Readex";margin-bottom:10px;background:linear-gradient(90deg,#FFD9B5,#F2A47E,#BFEAFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bun3{display:flex;flex-wrap:wrap;gap:8px}
+.bun3 span{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:rgba(8,12,22,.6);border:1px solid rgba(255,255,255,.12);font:500 14.5px "Readex"}
+.bun3 img{width:22px;height:22px}
+.bun3 svg{width:20px;height:20px;fill:none;stroke:#F2A47E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bun3 span:nth-child(3) svg{stroke:#7FCBEA}
+/* animated background: spinning frames like the stream theme */
+.ring{position:absolute;border-radius:50%;padding:2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;will-change:transform}
+.r1{width:620px;height:620px;right:-120px;top:-140px;background:conic-gradient(from 0deg,transparent 0 55%,#E07D52 70%,#FFD9B5 78%,transparent 86%);animation:spin 14s linear infinite;opacity:.55;filter:drop-shadow(0 0 12px #E07D52)}
+.r2{width:680px;height:680px;left:-170px;bottom:-200px;background:conic-gradient(from 180deg,transparent 0 55%,#41AFDD 70%,#D8F3FF 78%,transparent 86%);animation:spin 18s linear infinite reverse;opacity:.5;filter:drop-shadow(0 0 12px #41AFDD)}
+.r3{width:min(86vh,840px);height:min(86vh,840px);left:50%;top:52%;margin:calc(min(86vh,840px)/-2) 0 0 calc(min(86vh,840px)/-2);padding:1.5px;background:conic-gradient(from 90deg,transparent 0 30%,#F2A47E 42%,transparent 50% 80%,#7FCBEA 92%,transparent);animation:spin 24s linear infinite;opacity:.35}
+.aur{position:absolute;width:70vw;height:70vh;left:15vw;top:15vh;border-radius:50%;background:radial-gradient(closest-side,rgba(238,142,100,.10),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+.bglogo{animation:breath 6s ease-in-out infinite}
+.gems g:nth-of-type(1){animation:floaty 9s ease-in-out infinite alternate}
+.gems g:nth-of-type(2) circle{animation:tw 3s ease-in-out infinite}
+.gems g:nth-of-type(2) circle:nth-child(2n){animation-delay:1.5s}
+.gems g:nth-of-type(3){animation:tw 4s ease-in-out infinite}
+.gems>circle{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{to{transform:translate(-8vw,6vh) scale(1.15)}}
+@keyframes breath{50%{transform:translate(-50%,-50%) scale(1.04);opacity:.16}}
+@keyframes floaty{to{transform:translateY(-18px)}}
+@keyframes tw{50%{opacity:.15}}
+@media (max-width:700px){.r1{width:360px;height:360px}.r2{width:400px;height:400px}.bun3 span{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.ring,.aur,.bglogo,.gems *{animation:none!important}}
+.ring{padding:3px}
+.r1{background:conic-gradient(from 0deg,transparent 0 40%,#E07D52 62%,#FFD9B5 75%,transparent 88%);opacity:.85}
+.r2{background:conic-gradient(from 180deg,transparent 0 40%,#41AFDD 62%,#D8F3FF 75%,transparent 88%);opacity:.8}
+.r3{opacity:.55}
