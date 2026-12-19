@@ -298,3 +298,5 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 .r1{background:conic-gradient(from 0deg,transparent 0 40%,#E07D52 62%,#FFD9B5 75%,transparent 88%);opacity:.85}
 .r2{background:conic-gradient(from 180deg,transparent 0 40%,#41AFDD 62%,#D8F3FF 75%,transparent 88%);opacity:.8}
 .r3{opacity:.55}
+.bundle b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#FFE6D2;font:700 20px "Readex";text-shadow:0 0 14px rgba(238,142,100,.55),0 1px 2px #000}
+.bundle b em{font-style:normal;color:#F4A57C}
