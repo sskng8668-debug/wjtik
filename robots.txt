@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wjtik.netlify.app/sitemap.xml
+Sitemap: https://sskng8668-debug.github.io/wjtik/sitemap.xml
