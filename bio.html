@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- WJ Tik — Copyright (c) 2026 WJ. All rights reserved. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رابط البايو | WJ Tik</title>
+<meta name="description" content="كل حسابات الستريمر في صفحة وحدة، صنعت ببرنامج WJ Tik.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0F1B">
+<style>
+html,body{margin:0;min-height:100%;background:#0b0d14}#b{min-height:100vh}
+.miss{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:"Readex",system-ui,sans-serif;text-align:center;padding:24px}
+.miss img{width:96px;opacity:.9}.miss h1{margin:0;font-size:22px}.miss p{margin:0;color:rgba(255,255,255,.65)}.miss a{color:#FF7A1A;font-weight:600;text-decoration:none}
+.load{min-height:100vh;display:grid;place-items:center}.load i{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#FF7A1A;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="b"><div class="load"><i></i></div></div>
+<script>
+// works at wjtik.netlify.app/b/<name> and as bio.html?u=<name> (the github.io copy lives under /wjtik/)
+(function () {
+  const SB = 'https://mptrwihdhmfzcnratunp.supabase.co', KEY = 'sb_publishable_5w76RxIq0zpZXOa1Xnv2Bw_D1HtZFVO';   // public key, read-only use
+  const m = location.pathname.match(/\/b\/([A-Za-z0-9_.-]{3,30})\/?$/), slug = m ? m[1] : (new URLSearchParams(location.search).get('u') || '');
+  const root = m ? location.pathname.slice(0, m.index + 1) : location.pathname.replace(/[^/]*$/, '');
+  const f = document.createElement('style');
+  f.textContent = `@font-face{font-family:"Readex";src:url(${root}fonts/ReadexPro-Variable.ttf);font-weight:200 700;font-display:swap}
+@font-face{font-family:"Plex";src:url(${root}fonts/IBMPlexSansArabic-Medium.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:"Plex";src:url(${root}fonts/IBMPlexSansArabic-Regular.ttf);font-weight:400;font-display:swap}`;
+  document.head.appendChild(f);
+  const miss = (t, s) => { document.getElementById('b').innerHTML = `<div class="miss"><img src="${root}img/logo.webp" alt="WJ Tik"><h1>${t}</h1><p>${s}</p><a href="${root}">سوّ صفحتك مع WJ Tik</a></div>`; };
+  const s = document.createElement('script'); s.src = root + 'bio.js?v=1';
+  s.onload = async () => {
+    if (!/^[A-Za-z0-9_.-]{3,30}$/.test(slug)) return miss('الرابط ناقص', 'تأكد من الرابط اللي فتحته.');
+    try {
+      const r = await fetch(SB + '/rest/v1/rpc/wj_bio_get', {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({p_slug: slug})});
+      const t = await r.text(), j = t && t !== 'null' ? JSON.parse(t) : null;   // a missing page comes back empty or as null
+      if (!r.ok || !j || !j.data) return miss('الصفحة غير موجودة', 'ما لقينا صفحة بهذا الاسم.');
+      document.title = (j.data.name || j.slug) + ' | رابط البايو';
+      WJBio.render(document.getElementById('b'), j.data, {views: j.views});
+    } catch (e) { miss('تعذّر التحميل', 'تأكد من النت وحدّث الصفحة.'); }
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
