@@ -333,3 +333,22 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 .dmock small{grid-column:1/-1;color:#b5bac1;font-size:12.5px}.dmock .dg b{font:600 15px "Readex";display:block;text-align:right}.dmock .dg span{display:block;font-size:13px;color:#c9cdd3}.dmock .dg .dc{color:#58c98a;text-align:right}
 
 #v15 .stage>img{border-radius:12px}
+
+/* 1.6: remover before/after, small drawings, prices in dollars */
+#v16 .stage>img{border-radius:12px}
+.card .stage .ba.wide{height:auto;width:min(100%,555px);aspect-ratio:1120/625}
+.ba.wide img{width:100%;height:100%;max-height:none;object-fit:cover;display:block;filter:none!important}
+#tools .grid3 .card .stage>img{max-height:300px;border-radius:12px}
+.usd{margin-top:8px;color:var(--muted);font-size:16px}.usd b{font:600 20px "Readex";color:var(--am)}
+.tmock,.mmock{width:min(100%,270px);display:grid;gap:12px;font-size:15px}
+.tmock>div{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.tmock .on{border-color:rgba(238,142,100,.6);background:rgba(238,142,100,.14)}.tmock b,.mmock b{font:600 15px "Readex"}.tmock span{font:500 15px "Mono";color:var(--am)}
+.tmock u{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.tmock u s{display:block;height:100%;width:84%;border-radius:9px;background:linear-gradient(90deg,#F4A57C,#E07D52)}
+.nmock{width:min(100%,280px);padding:14px 16px;border-radius:12px;background:#23262f;border:1px solid var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:14px;line-height:1.7}
+.nmock small{display:flex;align-items:center;gap:8px;color:#b5bac1;font-size:12.5px;margin-bottom:8px}.nmock b{display:block;font:600 15px "Readex"}.nmock p{color:#c9cdd3;margin:4px 0 0}
+.card .stage .nmock img{width:18px;height:18px;filter:none}
+.mmock>div{display:grid;grid-template-columns:1fr auto;gap:6px 10px}.mmock span{color:var(--muted)}.mmock i{grid-column:1/-1;grid-row:2;height:16px;border-radius:9px;background:rgba(255,255,255,.22)}
+.mmock .now i{background:linear-gradient(90deg,#F4A57C,#E07D52)}.mmock .now b{color:var(--am)}.mmock small{color:var(--muted);font-size:13px}
+@media (min-width:701px) and (max-width:1100px){#tools .grid3{grid-template-columns:repeat(2,1fr)}}
+#v16 .head .kick,#v15 .head .kick{margin-bottom:14px}
+.bundle+.chips{margin-top:18px}
