@@ -323,3 +323,13 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 .vmock .wave s:nth-child(3n){animation-delay:-.4s}.vmock .wave s:nth-child(3n+1){animation-delay:-.8s}
 @keyframes vw{to{transform:scaleY(.45)}}
 @media (prefers-reduced-motion:reduce){.vmock .wave s{animation:none}}
+
+/* 1.5.0: Discord card drawn in HTML */
+.dmock{width:min(100%,270px);border-radius:16px;overflow:hidden;background:#1a1c22;border:1px solid var(--line2);padding-bottom:14px;font-size:14px;line-height:1.5}
+.dmock .dt{height:56px;background:linear-gradient(100deg,#5a2f22,#1d4a66)}
+.dmock .da{width:58px;height:58px;margin:-30px 16px 0;border-radius:50%;border:5px solid #1a1c22;background:linear-gradient(135deg,#F4A57C,#2F6FD0)}
+.dmock .dn{display:block;padding:2px 18px 8px;font:600 17px "Readex"}
+.dmock .dg{margin:0 12px;padding:10px 12px;border-radius:12px;background:#252830;display:grid;grid-template-columns:58px 1fr;gap:6px 12px;align-items:center}
+.dmock small{grid-column:1/-1;color:#b5bac1;font-size:12.5px}.dmock .dg b{font:600 15px "Readex";display:block;text-align:right}.dmock .dg span{display:block;font-size:13px;color:#c9cdd3}.dmock .dg .dc{color:#58c98a;text-align:right}
+
+#v15 .stage>img{border-radius:12px}
