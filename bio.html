@@ -18,7 +18,7 @@ html,body{margin:0;min-height:100%;background:#0b0d14}#b{min-height:100vh}
 <body>
 <div id="b"><div class="load"><i></i></div></div>
 <script>
-// works at wjtik.netlify.app/b/<name> and as bio.html?u=<name> (the github.io copy lives under /wjtik/)
+// works at wjtik.pages.dev/b/<name> and as bio.html?u=<name> (the github.io copy lives under /wjtik/)
 (function () {
   const SB = 'https://mptrwihdhmfzcnratunp.supabase.co', KEY = 'sb_publishable_5w76RxIq0zpZXOa1Xnv2Bw_D1HtZFVO';   // public key, read-only use
   const m = location.pathname.match(/\/b\/([A-Za-z0-9_.-]{3,30})\/?$/), slug = m ? m[1] : (new URLSearchParams(location.search).get('u') || '');

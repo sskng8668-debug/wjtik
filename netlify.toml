@@ -1,0 +1,10 @@
+# The main address is wjtik.pages.dev; the old Netlify address sends visitors there.
+[[redirects]]
+  from = "/google0300bf8bd826c326.html"
+  to = "/google0300bf8bd826c326.html"
+  status = 200
+[[redirects]]
+  from = "/*"
+  to = "https://wjtik.pages.dev/:splat"
+  status = 301
+  force = true
