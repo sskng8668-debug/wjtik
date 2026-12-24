@@ -352,3 +352,17 @@ main>section.front{padding:calc(var(--nav) + 48px) 0 48px}
 @media (min-width:701px) and (max-width:1100px){#tools .grid3{grid-template-columns:repeat(2,1fr)}}
 #v16 .head .kick,#v15 .head .kick{margin-bottom:14px}
 .bundle+.chips{margin-top:18px}
+
+/* downloads + subscribers strip under the header (users.js fills it; it goes away when the server does not answer) */
+.us{position:relative;z-index:2;margin-top:var(--nav);padding-top:16px}.us[hidden]{display:none}.us .wrap{transition:opacity .4s}.us:not(.on) .wrap{opacity:0}
+.us .wrap{height:60px;display:flex;align-items:center;gap:36px;padding-inline:26px;border-radius:18px;border:1.5px solid transparent;background:radial-gradient(34% 90% at 88% 72%,rgba(214,96,20,.19),transparent 70%) padding-box,radial-gradient(30% 90% at 7% 62%,rgba(44,132,176,.24),transparent 70%) padding-box,linear-gradient(90deg,#0a3047,#051827 24%,#060d17 46%,#0b0706 54%,#160a05 76%,#3c1808) padding-box,linear-gradient(90deg,#6493ca,#5077a9 30%,#3a5a88 48%,#814b37 52%,#b0684a 70%,#c98f66) border-box}
+.us .t{display:flex;align-items:baseline;gap:14px;white-space:nowrap}.us b{font:600 17px/1.4 "Readex"}.us .t span{color:#b3bdd1;font-size:14.5px}
+.us .g{flex:1;min-width:0;padding-inline:8px}.us .pt{position:relative;height:14px}.us .pt::before,.us .pt u{content:"";position:absolute;top:6px;height:2px;border-radius:2px}.us .pt::before{inset-inline:0;background:rgba(255,255,255,.14)}.us .pt u{right:0;background:linear-gradient(270deg,rgba(243,162,97,.35),#F3A261)}
+.us .pt i{position:absolute;top:3px;width:8px;height:8px;border-radius:50%;transform:translateX(50%);background:#0b0d12;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42)}.us .pt i.ok{background:#F3A261;box-shadow:none}.us .pt img{position:absolute;height:26px;width:auto;max-width:none;top:-6px;transform:translateX(50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.us .ls{position:relative;height:14px;margin-top:4px;font:500 11.5px/14px "Readex";color:#a5b0c6}.us .ls span{position:absolute;transform:translateX(50%)}.us .ls span:last-child{color:var(--ink)}
+.us .k{display:flex;gap:22px}.us .k div{display:flex;align-items:center;gap:7px}.us .k div[hidden]{display:none}.us .k img{height:19px;width:auto}.us .k b{font:700 21px/1 "Readex";font-variant-numeric:tabular-nums}
+main>.us:not([hidden])~section.front{padding-top:36px}
+@media(max-width:1100px){.us .wrap{height:66px;gap:28px}.us .t{display:block}.us .t span{display:block;font-size:13.5px;line-height:1.5}}
+@media(max-width:700px){.us{padding-top:12px}.us .g{display:none}.us .wrap{justify-content:space-between;gap:10px;padding-inline:14px;width:calc(100% - 24px)}.us b{font-size:14.5px}.us .t span{font-size:12px}.us .k{gap:9px}.us .k div{gap:4px}.us .k img{height:16px}.us .k b{font-size:15.5px}}
+/* tablets: three price cards were wider than the screen */
+@media(max-width:960px){.plans{grid-template-columns:1fr}.us .g{display:none}.us .wrap{justify-content:space-between}}
