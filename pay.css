@@ -1,0 +1,33 @@
+/* the transfer window and the approval page, on top of style.css */
+.pay{width:min(100% - 32px,560px);margin:0 auto;padding:calc(var(--nav) + 40px) 0 56px;min-height:100svh}
+.pay .box{background:var(--glass),#0b1120;border:1px solid var(--gline);box-shadow:var(--gsh);border-radius:22px;padding:32px;position:relative}
+.pay h1{font-size:28px}.pay h2{font-size:20px}
+.pay .sub{color:var(--muted);margin:8px 0 22px}
+.pay label{display:block;font-weight:500;margin:18px 0 8px}
+.pay input:not([type=file]):not([type=radio]),.pay textarea{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid rgba(127,203,234,.3);background:#070b14;color:var(--ink);font:400 17px "Plex",Tahoma,sans-serif}
+.pay .code{text-align:center;font:400 26px "Mono";letter-spacing:6px}
+.pay .btn{width:100%;margin-top:18px}.pay .btn:disabled{opacity:.55;cursor:progress;transform:none}
+.pay .two{display:flex;gap:10px}.pay .two .btn{flex:1;padding:0 14px}
+.pay .link{display:block;margin:14px auto 0;min-height:44px;background:none;border:0;color:var(--ice);font:400 16px "Plex",Tahoma;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.pay .msg{color:#FFB4A8;margin-top:10px}.pay .msg:empty{display:none}.pay .msg.ok{color:#9FE3C8}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border:0;margin:0;padding:0}
+.pay .pick label{margin:0;padding:16px 8px;text-align:center;border-radius:14px;border:1px solid var(--gline);cursor:pointer;position:relative}
+.pick input{position:absolute;opacity:0}.pick b{display:block;font:600 28px/1.3 "Readex"}.pick small{color:var(--muted)}
+.pay .pick label:has(:checked){border-color:var(--orange);background:rgba(255,122,26,.12)}.pay .pick label:has(:focus-visible){outline:2px solid var(--ice);outline-offset:3px}
+.coupon{display:flex;gap:10px}.coupon .btn{width:auto;margin:0;height:50px}
+.sum{margin:20px 0 0;border-top:1px solid var(--line2)}.sum div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.sum dt{color:var(--muted);flex:none}.sum dd{margin:0;font-weight:500;text-align:end;overflow-wrap:anywhere}
+.amt{text-align:center;padding:18px;border-radius:16px;background:rgba(255,122,26,.10);border:1px solid rgba(255,162,60,.4)}
+.amt b{display:block;font:600 46px/1.2 "Readex";color:#FFD9B5}.amt b small{font:400 18px "Plex"}.amt p{font-size:15px;color:#E6D3C2}
+.cp{background:none;border:1px solid rgba(127,203,234,.35);color:var(--ice);border-radius:10px;min-height:40px;padding:0 14px;font:500 15px "Readex";cursor:pointer;margin-inline-start:10px}
+.iban{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.note{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:rgba(127,203,234,.09);border:1px solid rgba(127,203,234,.35);color:#D5E9F5;font-size:15.5px;text-align:start}.note b{display:block;color:var(--ice);font-weight:500}.note+.sub{margin-top:18px}
+.state{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;color:var(--amber)}
+.state svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.state.good{color:#36D19E}.state.bad{color:#FFB4A8}
+.mid{text-align:center}
+.ord{margin-bottom:16px}.ord .amt{margin:0 0 6px}.ord img{width:100%;border-radius:12px;margin-top:14px}
+.ord .no{background:none;border-color:#FFB4A8;color:#FFB4A8}
+.old{list-style:none;margin:10px 0 0;padding:0}.old li{padding:12px 0;border-top:1px solid var(--line2);display:grid;grid-template-columns:1fr auto;gap:2px 12px}.old small{color:var(--muted);overflow-wrap:anywhere}.old .link{margin:0;grid-column:1/-1;justify-self:start}
+.pay .file{display:grid;place-items:center;min-height:50px;padding:8px 14px;border:1px dashed rgba(127,203,234,.45);border-radius:12px;color:var(--ice);cursor:pointer;position:relative;overflow-wrap:anywhere;text-align:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.pay .file:has(:focus-visible){outline:2px solid var(--ice);outline-offset:3px}
+@media (max-width:700px){.pay .box{padding:24px 18px}.pay{padding-top:calc(var(--nav) + 20px)}.pay .nav .btn{width:auto}}
