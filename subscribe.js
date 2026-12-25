@@ -6,14 +6,14 @@
   function icon(k, c) { return '<div class="state ' + c + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + I[k] + '</svg></div>'; }
   function box(html) { app.innerHTML = '<div class="box">' + html + '</div>'; return app.firstChild; }
   function who() { return '<button type="button" class="link" data-out>خروج من ' + esc(WJ.email()) + '</button>'; }
-  function fail(e) { if (e && e.out) return start(); shown = ''; var b = box('<div class="mid">' + icon('no', 'bad') + '<h1>ما قدرنا نفتح طلبك</h1><p class="sub">' + esc(WJ.ar(e && e.message || '')) + '</p><button class="btn btn--main">جرّب مرة ثانية</button></div>'); b.querySelector('.btn').onclick = start; }
+  function fail(e) { if (e && e.out) return start(); shown = ''; var b = box('<div class="mid">' + icon('no', 'bad') + '<h1>تعذّر فتح طلبك</h1><p class="sub">' + esc(WJ.ar(e && e.message || '')) + '</p><button class="btn btn--main">حاول مرة أخرى</button></div>'); b.querySelector('.btn').onclick = start; }
   app.addEventListener('click', function (e) {
     if (e.target.closest('[data-out]')) WJ.logout();
     var c = e.target.closest('[data-copy]'); if (!c) return;
     var ok = function () { c.textContent = 'تم النسخ'; setTimeout(function () { c.textContent = 'نسخ'; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(c.dataset.copy).then(ok, function () { c.textContent = 'انسخه يدويًا'; });
   });
-  function start() { if (!WJ.signed()) { shown = ''; return WJ.login(box(''), 'استخدم نفس الإيميل اللي تدخل فيه البرنامج، لأن الاشتراك يتفعّل عليه.', start); } return refresh(); }
+  function start() { if (!WJ.signed()) { shown = ''; return WJ.login(box(''), 'استخدم البريد الإلكتروني نفسه الذي تدخل به إلى البرنامج، لأن الاشتراك يُفعَّل عليه.', start); } return refresh(); }
   function refresh() { return WJ.rpc('wj_order_mine').then(draw, fail); }
 
   function draw(m) {
@@ -31,12 +31,12 @@
   function poll() { if (document.hidden) { timer = setTimeout(poll, 20000); return; } WJ.rpc('wj_order_mine').then(draw, function (e) { if (e.out) return start(); timer = setTimeout(poll, 20000); }); }
 
   function pick(m) {
-    if (!m.on) return box('<div class="mid">' + icon('no', '') + '<h1>التحويل البنكي غير متاح الحين</h1><p class="sub">كلمنا على الديسكورد ونساعدك تشترك.</p><a class="btn btn--main" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a>' + who() + '</div>');
-    if (m.sub && m.sub.forever) return box('<div class="mid">' + icon('ok', 'good') + '<h1>اشتراكك دائم</h1><p class="sub">ما تحتاج تجدده.</p>' + who() + '</div>');
+    if (!m.on) return box('<div class="mid">' + icon('no', '') + '<h1>التحويل البنكي غير متاح الآن</h1><p class="sub">تواصل معنا على الديسكورد لنساعدك في الاشتراك.</p><a class="btn btn--main" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a>' + who() + '</div>');
+    if (m.sub && m.sub.forever) return box('<div class="mid">' + icon('ok', 'good') + '<h1>اشتراكك دائم</h1><p class="sub">لا تحتاج إلى تجديده.</p>' + who() + '</div>');
     if (!plans.length) return WJ.rpc('wj_plans').then(function (p) { if (!p.length) throw {}; plans = p; pick(m); }).catch(fail);
     var active = m.sub && new Date(m.sub.expires_at) > new Date();
     var cur = plans.some(function (p) { return p.id === want; }) ? want : plans[0].id;
-    var b = box('<h1>' + (active ? 'جدّد اشتراكك' : 'اشترك في WJ Tik') + '</h1><p class="sub">' + (active ? 'اشتراكك شغّال إلى ' + WJ.day(m.sub.expires_at) + '، والأيام الجديدة تنضاف عليه.' : 'باقة وحدة تفتح لك كل البرامج.') + '</p><form>' +
+    var b = box('<h1>' + (active ? 'جدّد اشتراكك' : 'اشترك في WJ Tik') + '</h1><p class="sub">' + (active ? 'اشتراكك سارٍ حتى ' + WJ.day(m.sub.expires_at) + '، وتُضاف إليه الأيام الجديدة.' : 'باقة واحدة تفتح لك جميع البرامج.') + '</p><form>' +
       '<fieldset class="pick" aria-label="الباقة">' + plans.map(function (p) { return '<label><input type="radio" name="plan" value="' + esc(p.id) + '"' + (p.id === cur ? ' checked' : '') + '>' + esc(p.name) + '<b>' + money(p.price) + '</b><small>ريال · ' + p.days + ' يوم</small></label>'; }).join('') + '</fieldset>' +
       '<label for="cc">كود خصم (اختياري)</label><div class="coupon"><input id="cc" dir="ltr" autocomplete="off" maxlength="30"><button type="button" class="btn btn--line">تطبيق</button></div>' +
       '<p class="msg" role="alert"></p><dl class="sum"><div><dt>الإجمالي</dt><dd id="tot"></dd></div></dl><button class="btn btn--main" id="go">تابع للتحويل</button></form>' + who());
@@ -49,7 +49,7 @@
         if (asked !== plan()) return;
         plain(); msg.className = 'msg' + (q.error ? '' : ' ok');
         if (q.error) { msg.textContent = q.error; return; }
-        code = c; msg.textContent = 'خصمنا لك ' + money(q.off) + ' ريال.'; tot.textContent = money(q.final) + ' ريال';
+        code = c; msg.textContent = 'تم خصم ' + money(q.off) + ' ريال.'; tot.textContent = money(q.final) + ' ريال';
       });
     }
     plain();
@@ -64,7 +64,7 @@
   }
 
   function sentForm(o) {
-    return '<form><label for="sn">اسم صاحب الحساب اللي حوّلت منه</label><input id="sn" autocomplete="name" required minlength="3" maxlength="60">' +
+    return '<form><label for="sn">اسم صاحب الحساب الذي حوّلت منه</label><input id="sn" autocomplete="name" required minlength="3" maxlength="60">' +
       '<label class="file"><input id="rc" type="file" accept="image/*"><span>أرفق صورة الإيصال (اختياري)</span></label><p class="msg" role="alert"></p><button class="btn btn--main">حوّلت المبلغ</button></form>';
   }
   function bindSent(b, o) {
@@ -79,7 +79,7 @@
     if (!file) return Promise.resolve('');
     return new Promise(function (ok, no) {
       var i = new Image(), u = URL.createObjectURL(file);
-      i.onerror = function () { URL.revokeObjectURL(u); no({message: 'ما قدرنا نقرأ الصورة. اختر صورة ثانية أو كمّل بدونها.'}); };
+      i.onerror = function () { URL.revokeObjectURL(u); no({message: 'تعذّرت قراءة الصورة. اختر صورة أخرى أو تابع بدونها.'}); };
       i.onload = function () {
         URL.revokeObjectURL(u); var side = 1400, q, d;
         do { var k = Math.min(1, side / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, i.width * k); c.height = Math.max(1, i.height * k);
@@ -89,19 +89,19 @@
       i.src = u;
     });
   }
-  function slow(after) { return '<p class="note"><b>تحوّل من محفظة رقمية؟</b> بعض المحافظ مثل يور باي تأخّر التحويل في إجازة نهاية الأسبوع، وما يوصلنا إلا مع بداية الدوام الرسمي يوم الأحد. ' + after + '</p>'; }
+  function slow(after) { return '<p class="note"><b>تحوّل من محفظة رقمية؟</b> بعض المحافظ مثل يور باي تؤخّر التحويل في إجازة نهاية الأسبوع، ولا يصلنا إلا مع بداية الدوام الرسمي يوم الأحد. ' + after + '</p>'; }
   function pay(m) {
     var o = m.order, k = m.bank, b = box('<h1>حوّل المبلغ</h1><p class="sub">طلب رقم ' + o.id + ' · ' + esc(o.name) + ' · ' + o.days + ' يوم</p>' +
-      '<div class="amt"><b>' + Number(o.amount).toFixed(2) + ' <small>ريال</small></b><p>حوّله بالضبط مع الهللات، لأنها تعرّفنا على حوالتك.</p><button type="button" class="cp" data-copy="' + Number(o.amount).toFixed(2) + '">نسخ</button></div>' + slow('اشتراكك يتفعّل بعد وصول المبلغ.') +
+      '<div class="amt"><b>' + Number(o.amount).toFixed(2) + ' <small>ريال</small></b><p>حوّله بالضبط مع الهللات، لأنها تعرّفنا على حوالتك.</p><button type="button" class="cp" data-copy="' + Number(o.amount).toFixed(2) + '">نسخ</button></div>' + slow('يُفعَّل اشتراكك بعد وصول المبلغ.') +
       '<dl class="sum"><div><dt>البنك</dt><dd>' + esc(k.name) + '</dd></div><div><dt>اسم الحساب</dt><dd>' + esc(k.holder) + '</dd></div><div><dt>الآيبان</dt><dd class="iban"><span dir="ltr">' + esc(k.iban) + '</span><button type="button" class="cp" data-copy="' + esc(k.iban) + '">نسخ</button></dd></div></dl>' +
-      '<p class="sub" style="margin:16px 0 0">الطلب محجوز لك إلى ' + new Date(o.expires_at).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'}) + '. بعد ما تحوّل، كمّل هنا:</p>' + sentForm(o) + '<button type="button" class="link" data-new>غيّر الباقة</button>' + who());
+      '<p class="sub" style="margin:16px 0 0">الطلب محجوز لك حتى ' + new Date(o.expires_at).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'}) + '. بعد التحويل، تابع هنا:</p>' + sentForm(o) + '<button type="button" class="link" data-new>غيّر الباقة</button>' + who());
     bindSent(b, o); b.querySelector('[data-new]').onclick = function () { shown = ''; pick(m); };
   }
-  function spam(lead) { return '<p class="note"><b>' + lead + '</b> إذا ما لقيته في الوارد، شوف مجلد الرسائل غير المرغوب فيها (Spam) واضغط «ليس بريدًا غير مرغوب فيه» عشان توصلك رسائلنا الجاية.</p>'; }
-  function wait(o) { box('<div class="mid">' + icon('wait', '') + '<h1>طلبك تحت المراجعة</h1><p class="sub">نتأكد من وصول <b>' + Number(o.amount).toFixed(2) + ' ريال</b> باسم <b>' + esc(o.sender) + '</b>، وبعدها يتفعّل اشتراكك ويوصلك إيميل. التأكيد يدوي وممكن ياخذ وقت، وتقدر تقفل الصفحة.</p>' + slow('لا تحوّل مرة ثانية، طلبك محفوظ.') + spam('بيوصلك إيميل من WJ Tik وقت التفعيل.') + '<p class="sub">رقم الطلب: ' + o.id + '</p><a class="btn btn--line" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a>' + who() + '</div>'); }
-  function done(m) { var b = box('<div class="mid">' + icon('ok', 'good') + '<h1>تم تفعيل اشتراكك</h1><p class="sub">' + (m.sub && m.sub.forever ? 'اشتراكك دائم.' : 'اشتراكك شغّال إلى ' + WJ.day(m.sub.expires_at) + '.') + ' افتح WJ Tik بنفس الإيميل، ولو كان مفتوح اضغط «تحديث».</p>' + spam('أرسلنا لك إيميل تأكيد.') + '<a class="btn btn--main" href="/#download">تحميل البرنامج</a><button type="button" class="link" data-new>جدّد مدة ثانية</button>' + who() + '</div>'); b.querySelector('[data-new]').onclick = function () { pick(m); }; }
-  function refused(o) { var b = box('<div class="mid">' + icon('no', 'bad') + '<h1>ما قدرنا نأكد تحويلك</h1><p class="sub">' + (o.reason ? 'السبب: ' + esc(o.reason) + '. ' : '') + 'إذا كنت حوّلت فعلًا لا تحوّل مرة ثانية، كلمنا ومعك رقم الطلب ' + o.id + '.</p><a class="btn btn--main" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a><button type="button" class="link" data-new>سوّ طلب جديد</button>' + who() + '</div>'); again(b); }
-  function late(o) { var b = box('<h1>انتهت مهلة الطلب</h1><p class="sub">طلب رقم ' + o.id + ' بمبلغ ' + Number(o.amount).toFixed(2) + ' ريال. إذا كنت حوّلت لا تحوّل مرة ثانية، أكّد لنا هنا:</p>' + sentForm(o) + '<button type="button" class="link" data-new>ما حوّلت، سوّ طلب جديد</button>' + who()); bindSent(b, o); again(b); }
+  function spam(lead) { return '<p class="note"><b>' + lead + '</b> إذا لم تجده في الوارد، فتحقق من مجلد الرسائل غير المرغوب فيها (Spam) واضغط «ليس بريدًا غير مرغوب فيه» لتصلك رسائلنا القادمة.</p>'; }
+  function wait(o) { box('<div class="mid">' + icon('wait', '') + '<h1>طلبك قيد المراجعة</h1><p class="sub">نتحقق من وصول <b>' + Number(o.amount).toFixed(2) + ' ريال</b> باسم <b>' + esc(o.sender) + '</b>، ثم يُفعَّل اشتراكك ويصلك بريد إلكتروني. التحقق يدوي وقد يستغرق وقتًا، ويمكنك إغلاق الصفحة.</p>' + slow('لا تحوّل مرة أخرى، فطلبك محفوظ.') + spam('سيصلك بريد إلكتروني من WJ Tik عند التفعيل.') + '<p class="sub">رقم الطلب: ' + o.id + '</p><a class="btn btn--line" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a>' + who() + '</div>'); }
+  function done(m) { var b = box('<div class="mid">' + icon('ok', 'good') + '<h1>تم تفعيل اشتراكك</h1><p class="sub">' + (m.sub && m.sub.forever ? 'اشتراكك دائم.' : 'اشتراكك سارٍ حتى ' + WJ.day(m.sub.expires_at) + '.') + ' افتح WJ Tik بالبريد نفسه، وإذا كان مفتوحًا فاضغط «تحديث».</p>' + spam('أرسلنا إليك بريدًا إلكترونيًا للتأكيد.') + '<a class="btn btn--main" href="/#download">تحميل البرنامج</a><button type="button" class="link" data-new>جدّد مدة أخرى</button>' + who() + '</div>'); b.querySelector('[data-new]').onclick = function () { pick(m); }; }
+  function refused(o) { var b = box('<div class="mid">' + icon('no', 'bad') + '<h1>تعذّر تأكيد تحويلك</h1><p class="sub">' + (o.reason ? 'السبب: ' + esc(o.reason) + '. ' : '') + 'إذا كنت قد حوّلت فعلًا، فلا تحوّل مرة أخرى، وتواصل معنا مع ذكر رقم الطلب ' + o.id + '.</p><a class="btn btn--main" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a><button type="button" class="link" data-new>أنشئ طلبًا جديدًا</button>' + who() + '</div>'); again(b); }
+  function late(o) { var b = box('<h1>انتهت مهلة الطلب</h1><p class="sub">طلب رقم ' + o.id + ' بمبلغ ' + Number(o.amount).toFixed(2) + ' ريال. إذا كنت قد حوّلت، فلا تحوّل مرة أخرى، وأكّد لنا هنا:</p>' + sentForm(o) + '<button type="button" class="link" data-new>لم أحوّل، أنشئ طلبًا جديدًا</button>' + who()); bindSent(b, o); again(b); }
   function again(b) { b.querySelector('[data-new]').onclick = function () { WJ.rpc('wj_order_mine').then(pick, fail); }; }
   start();
 })();

@@ -7,9 +7,9 @@
   box.innerHTML = '<div class="dcm-card" role="dialog" aria-modal="true" aria-labelledby="dcmT">' +
     '<button class="dcm-x" type="button" aria-label="إغلاق">×</button>' +
     '<h3 id="dcmT">تواصل معنا على الديسكورد</h3>' +
-    '<p>أضف هذا الحساب صديق، وأرسل لنا رسالة على الخاص:</p>' +
+    '<p>أضف هذا الحساب صديقًا، وأرسل إلينا رسالة خاصة:</p>' +
     '<div class="dcm-user"><b dir="ltr">' + USER + '</b><button type="button" class="btn btn--main dcm-copy">انسخ الاسم</button></div>' +
-    '<ol><li>افتح الديسكورد ← «إضافة صديق»</li><li>الصق الاسم وأرسل الطلب</li><li>نرد عليك بأسرع وقت</li></ol>' +
+    '<ol><li>افتح الديسكورد ← «إضافة صديق»</li><li>الصق الاسم وأرسل الطلب</li><li>نرد عليك في أسرع وقت</li></ol>' +
     '<a class="btn btn--line dcm-open" href="' + URL + '" target="_blank" rel="noopener">افتح حسابي في الديسكورد</a></div>';
   document.body.appendChild(box);
   var copyBtn = box.querySelector('.dcm-copy');

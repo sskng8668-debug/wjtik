@@ -8,7 +8,7 @@
   function keep(j, email) { var s = {email: email, access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000}; save(s); return s; }
   function req(path, body, token) {
     return fetch(URL_ + path, {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + (token || KEY), 'Content-Type': 'application/json'}, body: JSON.stringify(body)})
-      .catch(function () { throw {net: true, message: 'ما في اتصال بالإنترنت، تأكد وجرّب مرة ثانية.'}; })
+      .catch(function () { throw {net: true, message: 'لا يوجد اتصال بالإنترنت. تحقق منه وحاول مرة أخرى.'}; })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw {status: r.status, message: j && (j.msg || j.message || j.error_description) || 'HTTP ' + r.status}; return j; }); });
   }
   function token() {
@@ -24,11 +24,11 @@
   function rpc(fn, body) { return token().then(function (t) { return req('/rest/v1/rpc/' + fn, body || {}, t); }).catch(function (e) { if (e.status === 401) { save(null); throw {out: true}; } throw e; }); }
   function ar(m) {
     m = String(m).toLowerCase(); var n = m.match(/after (\d+) second/);
-    if (n) return 'الرمز انرسل، انتظر ' + n[1] + ' ثانية قبل ما تطلب غيره.';
-    if (/rate limit|too many/.test(m)) return 'طلبات الرمز كثيرة الحين، انتظر شوي وجرّب مرة ثانية.';
+    if (n) return 'أُرسل الرمز، انتظر ' + n[1] + ' ثانية قبل طلب رمز آخر.';
+    if (/rate limit|too many/.test(m)) return 'طلبات الرمز كثيرة الآن، انتظر قليلًا وحاول مرة أخرى.';
     if (/expired|invalid.*token|token.*invalid|otp/.test(m)) return 'الرمز غير صحيح أو انتهت صلاحيته.';
-    if (/email.*(invalid|validate)/.test(m)) return 'الإيميل غير صحيح، تأكد من كتابته.';
-    return /[\u0600-\u06FF]/.test(m) ? m : 'صار خلل عندنا، جرّب بعد شوي.';
+    if (/email.*(invalid|validate)/.test(m)) return 'البريد الإلكتروني غير صحيح، تأكد من كتابته.';
+    return /[\u0600-\u06FF]/.test(m) ? m : 'حدث خلل لدينا، حاول بعد قليل.';
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   // press(button, work): one press at a time, and the message of a failure goes under the form
@@ -39,14 +39,14 @@
   function login(el, lead, done) {
     var mail = '';
     function askMail() {
-      el.innerHTML = '<h1>سجّل دخولك</h1><p class="sub">' + esc(lead) + '</p><form><label for="lm">الإيميل</label><input id="lm" type="email" dir="ltr" autocomplete="email" required maxlength="120">' +
+      el.innerHTML = '<h1>سجّل دخولك</h1><p class="sub">' + esc(lead) + '</p><form><label for="lm">البريد الإلكتروني</label><input id="lm" type="email" dir="ltr" autocomplete="email" required maxlength="120">' +
         '<p class="msg" role="alert"></p><button class="btn btn--main">أرسل الرمز</button></form>';
       var f = el.querySelector('form'), i = f.lm; i.value = mail; i.focus();
       f.onsubmit = function (e) { e.preventDefault(); press(f.querySelector('button'), f.querySelector('.msg'), function () { mail = i.value.trim().toLowerCase(); return req('/auth/v1/otp', {email: mail, create_user: true}).then(askCode); }); };
     }
     function askCode() {
-      el.innerHTML = '<h1>اكتب الرمز</h1><p class="sub">أرسلناه إلى <b dir="ltr">' + esc(mail) + '</b>. إذا ما لقيته شوف البريد غير المهم.</p><form><label for="lc">رمز الدخول</label>' +
-        '<input id="lc" class="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required maxlength="10"><p class="msg" role="alert"></p><button class="btn btn--main">دخول</button><button type="button" class="link">غيّر الإيميل</button></form>';
+      el.innerHTML = '<h1>اكتب الرمز</h1><p class="sub">أرسلناه إلى <b dir="ltr">' + esc(mail) + '</b>. إذا لم تجده، فتحقق من البريد غير المهم.</p><form><label for="lc">رمز الدخول</label>' +
+        '<input id="lc" class="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required maxlength="10"><p class="msg" role="alert"></p><button class="btn btn--main">دخول</button><button type="button" class="link">غيّر البريد الإلكتروني</button></form>';
       var f = el.querySelector('form'); f.lc.focus(); f.querySelector('.link').onclick = askMail;
       f.onsubmit = function (e) { e.preventDefault(); press(f.querySelector('.btn'), f.querySelector('.msg'), function () {
         return req('/auth/v1/verify', {type: 'email', email: mail, token: f.lc.value.replace(/\D/g, '')}).then(function (j) { keep(j, mail); done(); }); }); };

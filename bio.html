@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رابط البايو | WJ Tik</title>
-<meta name="description" content="كل حسابات الستريمر في صفحة وحدة، صنعت ببرنامج WJ Tik.">
+<meta name="description" content="جميع حسابات الستريمر في صفحة واحدة، صُنعت ببرنامج WJ Tik.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A0F1B">
 <style>
@@ -28,10 +28,10 @@ html,body{margin:0;min-height:100%;background:#0b0d14}#b{min-height:100vh}
 @font-face{font-family:"Plex";src:url(${root}fonts/IBMPlexSansArabic-Medium.ttf);font-weight:600;font-display:swap}
 @font-face{font-family:"Plex";src:url(${root}fonts/IBMPlexSansArabic-Regular.ttf);font-weight:400;font-display:swap}`;
   document.head.appendChild(f);
-  const miss = (t, s) => { document.getElementById('b').innerHTML = `<div class="miss"><img src="${root}img/logo.webp" alt="WJ Tik"><h1>${t}</h1><p>${s}</p><a href="${root}">سوّ صفحتك مع WJ Tik</a></div>`; };
+  const miss = (t, s) => { document.getElementById('b').innerHTML = `<div class="miss"><img src="${root}img/logo.webp" alt="WJ Tik"><h1>${t}</h1><p>${s}</p><a href="${root}">أنشئ صفحتك مع WJ Tik</a></div>`; };
   const s = document.createElement('script'); s.src = root + 'bio.js?v=1';
   s.onload = async () => {
-    if (!/^[A-Za-z0-9_.-]{3,30}$/.test(slug)) return miss('الرابط ناقص', 'تأكد من الرابط اللي فتحته.');
+    if (!/^[A-Za-z0-9_.-]{3,30}$/.test(slug)) return miss('الرابط ناقص', 'تأكد من الرابط الذي فتحته.');
     try {
       const r = await fetch(SB + '/rest/v1/rpc/wj_bio_get', {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({p_slug: slug})});
       const t = await r.text(), j = t && t !== 'null' ? JSON.parse(t) : null;   // a missing page comes back empty or as null

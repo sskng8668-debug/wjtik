@@ -324,13 +324,13 @@
             ${d.bio ? `<p class="bio">${esc(String(d.bio).slice(0, 300))}</p>` : ''}
           </div>
         </header>
-        ${music ? `<div class="mus" role="button" tabindex="0"><button aria-label="تشغيل">${icon('play')}</button><span>${esc(d.music.title || 'اسمع الأغنية')}</span><div class="bars"><i></i><i></i><i></i></div></div>` : ''}
+        ${music ? `<div class="mus" role="button" tabindex="0"><button aria-label="تشغيل">${icon('play')}</button><span>${esc(d.music.title || 'استمع إلى الأغنية')}</span><div class="bars"><i></i><i></i><i></i></div></div>` : ''}
         <div class="links">
           ${sup ? `<a class="lk sup" href="${esc(sup)}" target="_blank" rel="noopener nofollow"><span class="ic">${icon('donation')}</span><b>${esc(d.support.label || 'ادعمني')}</b>${icon('arrow', 'go')}</a>` : ''}
           ${links.map((l, i) => { const t = TYPES[l.type] ? l.type : 'link'; return `<a class="lk t-${t}" style="--bc:${BRAND[t] || 'var(--c1)'}" href="${esc(l.href)}" target="_blank" rel="noopener nofollow"><i class="n">${String(i + 1).padStart(2, '0')}</i><span class="ic">${icon(t)}</span><b>${esc(String(l.title || TYPES[t]).slice(0, 40))}</b>${icon('arrow', 'go')}</a>`; }).join('')}
         </div>
         ${d.counter ? `<div class="cnt">${icon('eye')}<span>${num(opt.views)} زيارة</span></div>` : ''}
-        <a class="made" href="https://wjtik.pages.dev/" target="_blank" rel="noopener">صنعت بـ <b>WJ Tik</b></a>
+        <a class="made" href="https://wjtik.pages.dev/" target="_blank" rel="noopener">صُنعت بواسطة <b>WJ Tik</b></a>
       </main>
       ${d.enter && d.enter.on ? `<div class="enter">${avHtml}<p>${esc(d.enter.text || 'اضغط للدخول')}</p></div>` : ''}`;
     el.querySelectorAll('main>*').forEach((x, i) => x.style.animationDelay = (i * .07).toFixed(2) + 's');
