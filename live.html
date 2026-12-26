@@ -2,9 +2,10 @@
 <html><head><meta charset="utf-8"><title>WJ Tik</title><meta name="robots" content="noindex"><style>html,body{margin:0;background:transparent}</style></head>
 <body><script>
 // LIVE Studio never retries a link that failed, so this page (always reachable) waits for the program, then moves to its real page.
-const s = new URLSearchParams(location.search).get('s') || '', to = `http://localhost:7790/${s}.html`;   // only ever this PC
+const q = new URLSearchParams(location.search), s = q.get('s') || ''; q.delete('s');
+const to = `http://localhost:7790/${s}.html` + ('' + q && '?' + q);   // only ever this PC
 async function look() {
-  try { if ((await fetch(to, {cache: 'no-store', signal: AbortSignal.timeout(4000)})).ok) return location.replace(to); } catch (e) {}
+  try { if ((await fetch(to, {cache: 'no-store', signal: AbortSignal.timeout?.(4000)})).ok) return location.replace(to); } catch (e) {}
   setTimeout(look, 2000);
 }
 if (/^[a-z0-9-]+$/.test(s)) look();
