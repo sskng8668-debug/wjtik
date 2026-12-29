@@ -366,3 +366,6 @@ main>.us:not([hidden])~section.front{padding-top:36px}
 @media(max-width:700px){.us{padding-top:12px}.us .g{display:none}.us .wrap{justify-content:space-between;gap:10px;padding-inline:14px;width:calc(100% - 24px)}.us b{font-size:14.5px}.us .t span{font-size:12px}.us .k{gap:9px}.us .k div{gap:4px}.us .k img{height:16px}.us .k b{font-size:15.5px}}
 /* tablets: three price cards were wider than the screen */
 @media(max-width:960px){.plans{grid-template-columns:1fr}.us .g{display:none}.us .wrap{justify-content:space-between}}
+
+/* بيانات النشاط النظامية أسفل الصفحة */
+.legal{flex-basis:100%;margin:0;display:flex;flex-wrap:wrap;gap:12px 40px;border-top:1px solid var(--line2);padding-top:20px}.legal div{display:flex;flex-wrap:wrap;gap:4px 8px}.legal dd{margin:0;color:var(--ink);overflow-wrap:anywhere}.legal dd a{color:inherit}
