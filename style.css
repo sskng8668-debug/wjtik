@@ -375,4 +375,9 @@ main>.us:not([hidden])~section.front{padding-top:36px}
 .paybar{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:24px;padding:18px 32px;border-radius:22px;background:var(--glass);border:1px solid var(--gline)}.paybar>span{font:500 17px "Readex"}.paybar>div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .paybar img{display:block;border-radius:6px}.paybar b{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:6px;border:1px solid rgba(127,203,234,.35);color:var(--ink);font:500 14px "Readex"}
 @media(max-width:700px){.paybar{padding:18px}}
-.nav .mine{margin-inline-end:-20px}.nav .mine+.btn{margin-inline-start:0}
+/* الشريط العلوي: وسائل الدفع والاشتراك ظاهرة دون نزول، وعلى الجوال تنزل الشعارات في سطر ثانٍ */
+.nav .acts{display:flex;gap:10px}.nav .acts .btn{margin:0;white-space:nowrap}
+.nav .buy{border-color:var(--am);color:var(--am)}
+.nav .marks{display:flex;gap:6px;margin-inline-start:auto}.nav .marks img{display:block;border-radius:5px}
+@media(max-width:960px){html.paynav{--nav:112px}.paynav .nav .wrap{flex-wrap:wrap;align-content:center;gap:10px}.paynav .nav .acts{margin-inline-start:auto}.nav .marks{order:3;flex-basis:100%;justify-content:center;gap:8px}.nav .marks img{width:43px;height:27px}}
+@media(max-width:700px){html.paynav{--nav:100px}.nav .acts{gap:6px}.nav .acts .btn{padding:0 11px}}

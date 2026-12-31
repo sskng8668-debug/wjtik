@@ -193,8 +193,10 @@
   var turn = 0, co = null, asked1 = null, full = false, refusedCard = false;   // the frame on the first page: which try it is, and the frame itself
   // StreamPay's frame in our own look: pay.css turns it dark, and only the wallets' buttons (its first 122 px) show until he chooses the card.
   // shortcut: 122 px is where their «or pay by card» line starts today; if they move things, change .pw in pay.css (the card button always shows everything)
+  // Samsung Pay opens its own window inside that frame (its QR code on a computer): a press on a wallet while the frame is folded opens it to its full height, or that window would be cut. Apple's sheet is the phone's own, so nothing moves there.
+  addEventListener('blur', function () { setTimeout(function () { var i = document.activeElement, el = i && i.tagName === 'IFRAME' && i.closest('.frame'); if (el && !window.ApplePaySession) el.classList.add('full'); }, 0); });
   function fill(el, url) {
-    el.innerHTML = '<div class="pw"></div><button type="button" class="more"><span>بطاقة بنكية</span>' + logos(['mada', 'visa', 'master']) + '</button>'; el.classList.toggle('full', full);
+    el.innerHTML = '<div class="pw"></div><button type="button" class="more"><span>بطاقة بنكية</span>' + logos(['mada', 'visa', 'master']) + '</button>'; el.classList.toggle('full', full); el.classList.toggle('one', /Android/.test(navigator.userAgent));   // no Apple button there: one wallet, so less to show
     el.querySelector('.more').onclick = function () { full = true; el.classList.add('full'); };
     return window.Stream.Checkout({paymentLink: url, container: el.firstChild, maxHeightPx: 1400});
   }
