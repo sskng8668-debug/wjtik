@@ -111,12 +111,15 @@
         : '<label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required maxlength="120" placeholder="name@example.com" aria-describedby="eh"><p class="hint" id="eh">اكتب البريد الذي تدخل به إلى البرنامج، فالاشتراك يُفعَّل عليه.</p>') +
       '<fieldset class="ways"><legend>وسيلة الدفع</legend>' + W.map(function (w) { return '<label' + (w.ok ? '' : ' class="off"') + '><input type="radio" name="way" value="' + w.id + '"' + (w.ok ? '' : ' disabled') + (w.id === sel.way ? ' checked' : '') + '><i aria-hidden="true"></i><span class="nm">' + w.name + '<small>' + w.sub + '</small></span>' + (w.marks.length ? logos(w.marks) : '<svg class="bank" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>') + '</label>' + (w.id === 'card' ? '<div class="frame" id="pf" hidden></div>' : ''); }).join('') + '</fieldset></div>' +
       '<div class="co-b"><h2>ملخص الطلب</h2><dl class="sum"><div><dt id="pn"></dt><dd id="pp"></dd></div><div id="offr" hidden><dt>الخصم</dt><dd id="off"></dd></div>' + (active ? '<div><dt>ينتهي بعد التجديد</dt><dd id="nx"></dd></div>' : '') + '</dl>' +
-      '<div id="cpn"><label for="cc">كود خصم (اختياري)</label><div class="coupon"><input id="cc" dir="ltr" autocomplete="off" maxlength="120" aria-describedby="cch"><button type="button" class="btn btn--line">تطبيق</button></div><p class="hint" id="cch"></p></div>' +
+      '<div id="cpn"><label for="cc">كود خصم (اختياري)</label><div class="coupon"><input id="cc" dir="ltr" autocomplete="off" maxlength="120"><button type="button" class="btn btn--line">تطبيق</button></div><div id="tk" hidden><label for="tt">اسم المستخدم في <span dir="ltr">TikTok</span></label><div class="coupon"><input id="tt" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="@username"><button type="button" class="btn btn--line">تأكيد</button></div></div></div>' +
       (m.renew_on ? sw('rn', sel.renew, 'التجديد التلقائي', '') : '') +
       '<div class="tot"><span>الإجمالي</span><b id="tot"></b><small id="usd"></small></div><p class="msg" role="alert"></p><button class="btn btn--main" id="go"></button>' +
       '<p class="fine" id="fine"></p></div></form>');
     var f = b.querySelector('form'), msg = f.querySelector('.msg'), q = function (x) { return f.querySelector(x); };
-    f.cc.value = sel.code; if (f.em) f.em.value = sel.mail;
+    // some codes ask for the TikTok name: the box opens only then, and both travel as «code@name»
+    function typed() { var c = f.cc.value.trim(); return c && !q('#tk').hidden ? c + '@' + f.tt.value.trim() : c; }
+    var at = sel.code.indexOf('@'); f.cc.value = at > 0 ? sel.code.slice(0, at) : sel.code; if (at > 0) { q('#tk').hidden = false; f.tt.value = sel.code.slice(at + 1); }
+    if (f.em) f.em.value = sel.mail;
     function price(off) {
       var p = P.find(function (x) { return x.id === sel.plan; }), t = p.price - (off || 0);
       q('#pn').textContent = p.name + ' · ' + p.days + ' يوم'; q('#pp').textContent = money(p.price) + ' ريال'; q('#offr').hidden = !off; q('#off').textContent = '− ' + money(off || 0) + ' ريال';
@@ -127,16 +130,16 @@
     function label() {
       var bank = sel.way === 'bank', p = P.find(function (x) { return x.id === sel.plan; });
       if (f.rn) { f.rn.disabled = bank; f.rn.checked = auto(); f.querySelector('.sw small').textContent = bank ? 'غير متاح مع التحويل البنكي.' : auto() ? 'يُخصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' من البطاقة نفسها حتى توقفه.' : 'متوقف، تدفع مرة واحدة فقط.'; }
-      var j = !!(joined() && sel.join.code); q('#cch').hidden = j;
-      if (j) f.cc.value = sel.join.code; else if (f.cc.readOnly) f.cc.value = '';   // the agency code stays in sight, with a way out of it
+      var j = !!(joined() && sel.join.code); if (j) q('#tk').hidden = true;
+      if (j) f.cc.value = sel.join.code.replace('@', ' · '); else if (f.cc.readOnly) f.cc.value = '';   // the agency code stays in sight, with a way out of it
       f.cc.readOnly = j; q('.coupon .btn').textContent = j ? 'إلغاء الكود' : 'تطبيق'; q('[for=cc]').textContent = j ? 'كود الوكالة' : 'كود خصم (اختياري)';
       q('#cpn').hidden = !j && !!((auto() && m.agency) || joined());   // a member needs no code
       q('#go').textContent = bank ? 'تابع إلى التحويل البنكي' : 'تابع إلى الدفع';
       q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تدفع داخل هذه الصفحة عبر ستريم باي، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
     }
     function quote() {
-      var asked = sel.plan, c = f.cc.readOnly ? '' : f.cc.value.trim(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return mount();
-      return (signed ? WJ.rpc : WJ.pub)('wj_quote', {p_plan: asked, p_code: c}).then(function (r) { if (asked !== sel.plan) return; if (r.error) msg.textContent = r.error; else if (r.agency) { sel.code = ''; sel.join = {prices: r.prices, code: r.code || ''}; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').className = 'msg ok'; app.querySelector('.msg').textContent = 'تم تطبيق سعر الوكالة، ويُحفظ على بريدك بعد أول دفعة.'; } else if (auto()) { f.cc.value = sel.code = ''; msg.textContent = 'كود الخصم للدفع مرة واحدة، فلا يُحسب مع التجديد التلقائي.'; mount(); } else { price(r.off); msg.className = 'msg ok'; msg.textContent = 'تم تطبيق كود الخصم.'; mount(); } });
+      var asked = sel.plan, c = f.cc.readOnly ? '' : typed(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return mount();
+      return (signed ? WJ.rpc : WJ.pub)('wj_quote', {p_plan: asked, p_code: c}).then(function (r) { if (asked !== sel.plan) return; if (r.error) { msg.textContent = r.error; if (r.ask) { msg.className = 'msg ok'; q('#tk').hidden = false; f.tt.focus(); } } else if (r.agency) { sel.code = ''; sel.join = {prices: r.prices, code: r.code ? c : ''}; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').className = 'msg ok'; app.querySelector('.msg').textContent = 'تم تطبيق سعر الوكالة، ويُحفظ على بريدك بعد أول دفعة.'; } else if (auto()) { f.cc.value = sel.code = ''; q('#tk').hidden = true; msg.textContent = 'كود الخصم للدفع مرة واحدة، فلا يُحسب مع التجديد التلقائي.'; mount(); } else { price(r.off); msg.className = 'msg ok'; msg.textContent = 'تم تطبيق كود الخصم.'; mount(); } });
     }
     function cancel() { sel.join = null; sel.code = ''; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').textContent = 'أُلغي كود الوكالة، والسعر الآن هو السعر الرسمي.'; app.querySelector('.msg').className = 'msg ok'; }
     function apply() { WJ.press(q('.coupon .btn'), msg, quote); }
@@ -146,20 +149,21 @@
       unmount(); if (!signed || sel.way === 'bank') return;
       var n = turn, now = function () { return n === turn && f.isConnected; }, no = function (t) { if (now()) { unmount(); msg.className = 'msg'; msg.textContent = t; } };
       q('#go').hidden = true; q('#pf').hidden = false; q('#pf').innerHTML = '<p class="wait">نجهّز الدفع…</p>'; sel.renew = auto();
-      Promise.resolve(asked1).then(function () { return now() && WJ.card({do: 'new', plan: sel.plan, code: joined() ? sel.join.code : f.cc.value.trim(), renew: sel.renew}); }).then(function (r) {
+      Promise.resolve(asked1).then(function () { return now() && WJ.card({do: 'new', plan: sel.plan, code: joined() ? sel.join.code : typed(), renew: sel.renew}); }).then(function (r) {
         if (!r) return; if (r.error) return no(r.error);
         return sdk().then(function () { if (now()) co = fill(q('#pf'), r.url); }, function () { no(''); });
       }).catch(function (e) { if (e.out) return start(); no(WJ.ar(e.message || '')); });
     }
     price(); label(); if (sel.code) apply(); else mount();
-    f.cc.addEventListener('input', function () { if (f.cc.value.trim()) unmount(); else apply(); });   // a code typed and not applied yet: no paying the full price by mistake
+    f.tt.addEventListener('input', unmount); f.tt.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } }; q('#tk .btn').onclick = apply;
+    f.cc.addEventListener('input', function () { q('#tk').hidden = true; f.tt.value = ''; if (f.cc.value.trim()) unmount(); else apply(); });   // a code typed and not applied yet: no paying the full price by mistake
     if (back === 'no') { back = ''; history.replaceState(null, '', location.pathname); say = 'لم تكتمل عملية الدفع، ولم يُفعَّل أي اشتراك. حاول مرة أخرى أو اختر وسيلة أخرى.'; }
     if (say) msg.textContent = say;
     q('.coupon .btn').onclick = function () { f.cc.readOnly ? cancel() : apply(); };
     f.cc.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
     f.addEventListener('change', function (e) { if (e.target.name === 'plan') { sel.plan = e.target.value; price(); label(); apply(); } if (e.target.name === 'way') { sel.way = e.target.value; label(); apply(); } if (e.target.id === 'rn') { sel.renew = f.rn.checked; label(); apply(); } });
     f.onsubmit = function (e) { e.preventDefault(); WJ.press(q('#go'), msg, function () {
-      msg.className = 'msg'; sel.renew = auto(); sel.code = f.cc.readOnly ? '' : f.cc.value.trim();   // a typed code is never dropped in silence: the server refuses a bad one
+      msg.className = 'msg'; sel.renew = auto(); sel.code = f.cc.readOnly ? '' : typed();   // a typed code is never dropped in silence: the server refuses a bad one
       if (signed) return pay1().then(function (t) { if (t) msg.textContent = t; });
       sel.mail = f.em.value.trim().toLowerCase();
       var el = document.createElement('div'); el.className = 'box';
