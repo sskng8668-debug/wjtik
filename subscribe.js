@@ -132,7 +132,7 @@
       f.cc.readOnly = j; q('.coupon .btn').textContent = j ? 'إلغاء الكود' : 'تطبيق'; q('[for=cc]').textContent = j ? 'كود الوكالة' : 'كود خصم (اختياري)';
       q('#cpn').hidden = !j && !!((auto() && m.agency) || joined());   // a member needs no code
       q('#go').textContent = {card: 'ادفع الآن', apple: 'تابع إلى أبل باي', samsung: 'تابع إلى سامسونج باي', bank: 'تابع إلى التحويل البنكي'}[sel.way];
-      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تُكمل الدفع في صفحة ستريم باي الآمنة، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
+      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تُدخل بيانات بطاقتك هنا بأمان عبر ستريم باي، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
     }
     function quote() {
       var asked = sel.plan, c = f.cc.readOnly ? '' : f.cc.value.trim(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return;
@@ -159,7 +159,18 @@
   function pay1() {
     var code = joined() ? sel.join.code : sel.code;
     if (sel.way === 'bank') return WJ.rpc('wj_order_new', {p_plan: sel.plan, p_code: code}).then(function (r) { if (r.error) return r.error; draw(r); top_(); });
-    return WJ.card({do: 'new', plan: sel.plan, code: code, renew: sel.renew}).then(function (r) { if (r.error) return r.error; location.href = r.url; });
+    return WJ.card({do: 'new', plan: sel.plan, code: code, renew: sel.renew}).then(function (r) { if (r.error) return r.error; inside(r.url); });
+  }
+  // the card fields open inside our page (StreamPay's frame: the card never touches our code); if the script cannot load, their own page opens instead
+  function inside(url) {
+    var go = function () { location.href = url; };
+    var open = function () {
+      var b = box('<h1>أكمل الدفع</h1><p class="sub">بيانات بطاقتك محمية لدى ستريم باي، ولا تصل إلينا.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
+      window.Stream.Checkout({paymentLink: url, container: '#sc', maxHeightPx: 1400}); top_();
+      b.querySelector('[data-back]').onclick = function () { shown = ''; start(); };
+    };
+    if (window.Stream && window.Stream.Checkout) return open();
+    var s = document.createElement('script'); s.src = 'stream-embed.js'; s.onload = open; s.onerror = go; document.head.appendChild(s);
   }
   function top_() { scrollTo(0, 0); if (app.closest('dialog')) app.closest('dialog').scrollTo(0, 0); }
   function verified() {
