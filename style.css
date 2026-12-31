@@ -369,3 +369,10 @@ main>.us:not([hidden])~section.front{padding-top:36px}
 
 /* بيانات النشاط النظامية أسفل الصفحة */
 .legal{flex-basis:100%;margin:0;display:flex;flex-wrap:wrap;gap:12px 40px;border-top:1px solid var(--line2);padding-top:20px}.legal div{display:flex;flex-wrap:wrap;gap:4px 8px}.legal dd{margin:0;color:var(--ink);overflow-wrap:anywhere}.legal dd a{color:inherit}
+/* الاشتراكات: نسبة التوفير وشريط وسائل الدفع */
+.plan h3{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}.plan h3 em{font:500 14px "Readex";color:var(--am);padding:5px 12px;border-radius:99px;background:rgba(238,142,100,.12);border:1px solid rgba(238,142,100,.35)}
+.plan .btn{height:52px}
+.paybar{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:24px;padding:18px 32px;border-radius:22px;background:var(--glass);border:1px solid var(--gline)}.paybar>span{font:500 17px "Readex"}.paybar>div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.paybar img{display:block;border-radius:6px}.paybar b{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:6px;border:1px solid rgba(127,203,234,.35);color:var(--ink);font:500 14px "Readex"}
+@media(max-width:700px){.paybar{padding:18px}}
+.nav .mine{margin-inline-end:-20px}.nav .mine+.btn{margin-inline-start:0}
