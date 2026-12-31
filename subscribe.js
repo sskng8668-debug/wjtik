@@ -148,7 +148,7 @@
       q('#go').hidden = true; q('#pf').hidden = false; q('#pf').innerHTML = '<p class="wait">نجهّز الدفع…</p>'; sel.renew = auto();
       Promise.resolve(asked1).then(function () { return now() && WJ.card({do: 'new', plan: sel.plan, code: joined() ? sel.join.code : f.cc.value.trim(), renew: sel.renew}); }).then(function (r) {
         if (!r) return; if (r.error) return no(r.error);
-        return sdk().then(function () { if (now()) co = window.Stream.Checkout({paymentLink: r.url, container: q('#pf'), maxHeightPx: 1400}); }, function () { no(''); });
+        return sdk().then(function () { if (now()) co = fill(q('#pf'), r.url); }, function () { no(''); });
       }).catch(function (e) { if (e.out) return start(); no(WJ.ar(e.message || '')); });
     }
     price(); label(); if (sel.code) apply(); else mount();
@@ -176,12 +176,19 @@
   // the card fields open inside our page (StreamPay's frame: the card never touches our code); if the script cannot load, their own page opens instead
   function inside(url) {
     sdk().then(function () {
-      var b = box('<h1>أكمل الدفع</h1><p class="sub">ادفع بمحفظة جوالك بضغطة واحدة، أو اكتب بيانات بطاقتك. بياناتك محمية لدى ستريم باي، ولا تصل إلينا.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
-      window.Stream.Checkout({paymentLink: url, container: '#sc', maxHeightPx: 1400}); top_();
+      var b = box('<h1>أكمل الدفع</h1><p class="sub">اضغط زر المحفظة لتظهر بطاقاتك، أو اختر البطاقة البنكية. تتم العملية بأمان عبر ستريم باي.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
+      fill(b.querySelector('#sc'), url); top_();
       b.querySelector('[data-back]').onclick = function () { shown = ''; start(); };
     }, function () { location.href = url; });
   }
-  var turn = 0, co = null, asked1 = null;   // the frame on the first page: which try it is, and the frame itself
+  var turn = 0, co = null, asked1 = null, full = false;   // the frame on the first page: which try it is, and the frame itself
+  // StreamPay's frame in our own look: pay.css turns it dark, and only the wallets' buttons (its first 122 px) show until he chooses the card.
+  // shortcut: 122 px is where their «or pay by card» line starts today; if they move things, change .pw in pay.css (the card button always shows everything)
+  function fill(el, url) {
+    el.innerHTML = '<div class="pw"></div><button type="button" class="more"><span>بطاقة بنكية</span>' + logos(['mada', 'visa', 'master']) + '</button>'; el.classList.toggle('full', full);
+    el.querySelector('.more').onclick = function () { full = true; el.classList.add('full'); };
+    return window.Stream.Checkout({paymentLink: url, container: el.firstChild, maxHeightPx: 1400});
+  }
   function sdk() { return new Promise(function (ok, no) { if (window.Stream && window.Stream.Checkout) return ok(); var s = document.createElement('script'); s.src = 'stream-embed.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function top_() { scrollTo(0, 0); if (app.closest('dialog')) app.closest('dialog').scrollTo(0, 0); }
   function verified() {
