@@ -144,7 +144,7 @@
     function cancel() { sel.join = null; sel.code = ''; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').textContent = 'أُلغي كود الوكالة، والسعر الآن هو السعر الرسمي.'; app.querySelector('.msg').className = 'msg ok'; }
     function apply() { WJ.press(q('.coupon .btn'), msg, quote); }
     // signed in: the real payment buttons stand on this very page in place of «continue», made again whenever the price changes. #go stays for guests, for the transfer, and for when the frame cannot open.
-    function unmount() { turn++; if (co) co.destroy(); co = null; q('#pf').hidden = true; q('#go').hidden = false; }
+    function unmount() { turn++; if (co) co.destroy(); co = null; if (q('#pf')) q('#pf').hidden = true; q('#go').hidden = false; }
     function mount() {
       unmount(); if (!signed || sel.way === 'bank') return;
       var n = turn, now = function () { return n === turn && f.isConnected; }, no = function (t) { if (now()) { unmount(); msg.className = 'msg'; msg.textContent = t; } };
