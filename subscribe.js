@@ -22,9 +22,9 @@
   function mine() { return WJ.rpc('wj_pay_mine'); }
   function refresh() {
     return mine().then(function (m) {
+      // a page he opened and maybe paid: ask StreamPay once, in case its notice did not reach us. The payment buttons wait for the answer, so nobody who has paid is offered to pay again.
+      asked1 = back !== 'ok' && ((m.card && m.card.status === 'open') || (m.renew && m.renew.late)) ? WJ.card({do: 'check'}).then(mine).then(function (n) { if (n.card.status !== 'open') { if (m.renew && shown === 'me') shown = ''; draw(n); } }).catch(function () {}) : null;
       draw(m);
-      // a page he opened and maybe paid: ask StreamPay once, in case its notice did not reach us
-      if (back !== 'ok' && ((m.card && m.card.status === 'open') || (m.renew && m.renew.late))) WJ.card({do: 'check'}).then(mine).then(function (n) { if (n.card.status !== 'open') { if (m.renew && shown === 'me') shown = ''; draw(n); } }).catch(function () {});
     }, fail);
   }
 
@@ -109,7 +109,7 @@
       '<fieldset class="pick" aria-label="الاشتراك">' + P.map(function (p) { return '<label><input type="radio" name="plan" value="' + esc(p.id) + '"' + (p.id === sel.plan ? ' checked' : '') + '>' + esc(p.name) + '<b>' + money(p.price) + '</b><small>' + (p.was ? 'سعر الوكالة <s>' + money(p.was) + '</s>' : 'ريال · ' + p.days + ' يوم') + '</small></label>'; }).join('') + '</fieldset>' +
       (signed ? '<p class="lb">البريد الإلكتروني</p><div class="me"><span dir="ltr">' + esc(WJ.email()) + '</span><button type="button" data-out>تغيير</button></div>'
         : '<label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required maxlength="120" placeholder="name@example.com" aria-describedby="eh"><p class="hint" id="eh">اكتب البريد الذي تدخل به إلى البرنامج، فالاشتراك يُفعَّل عليه.</p>') +
-      '<fieldset class="ways"><legend>وسيلة الدفع</legend>' + W.map(function (w) { return '<label' + (w.ok ? '' : ' class="off"') + '><input type="radio" name="way" value="' + w.id + '"' + (w.ok ? '' : ' disabled') + (w.id === sel.way ? ' checked' : '') + '><i aria-hidden="true"></i><span class="nm">' + w.name + '<small>' + w.sub + '</small></span>' + (w.marks.length ? logos(w.marks) : '<svg class="bank" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>') + '</label>'; }).join('') + '</fieldset></div>' +
+      '<fieldset class="ways"><legend>وسيلة الدفع</legend>' + W.map(function (w) { return '<label' + (w.ok ? '' : ' class="off"') + '><input type="radio" name="way" value="' + w.id + '"' + (w.ok ? '' : ' disabled') + (w.id === sel.way ? ' checked' : '') + '><i aria-hidden="true"></i><span class="nm">' + w.name + '<small>' + w.sub + '</small></span>' + (w.marks.length ? logos(w.marks) : '<svg class="bank" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>') + '</label>' + (w.id === 'card' ? '<div class="frame" id="pf" hidden></div>' : ''); }).join('') + '</fieldset></div>' +
       '<div class="co-b"><h2>ملخص الطلب</h2><dl class="sum"><div><dt id="pn"></dt><dd id="pp"></dd></div><div id="offr" hidden><dt>الخصم</dt><dd id="off"></dd></div>' + (active ? '<div><dt>ينتهي بعد التجديد</dt><dd id="nx"></dd></div>' : '') + '</dl>' +
       '<div id="cpn"><label for="cc">كود خصم (اختياري)</label><div class="coupon"><input id="cc" dir="ltr" autocomplete="off" maxlength="120" aria-describedby="cch"><button type="button" class="btn btn--line">تطبيق</button></div><p class="hint" id="cch"></p></div>' +
       (m.renew_on ? sw('rn', sel.renew, 'التجديد التلقائي', '') : '') +
@@ -132,20 +132,32 @@
       f.cc.readOnly = j; q('.coupon .btn').textContent = j ? 'إلغاء الكود' : 'تطبيق'; q('[for=cc]').textContent = j ? 'كود الوكالة' : 'كود خصم (اختياري)';
       q('#cpn').hidden = !j && !!((auto() && m.agency) || joined());   // a member needs no code
       q('#go').textContent = bank ? 'تابع إلى التحويل البنكي' : 'تابع إلى الدفع';
-      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تدفع في الخطوة التالية داخل هذه الصفحة، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
+      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تدفع داخل هذه الصفحة عبر ستريم باي، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
     }
     function quote() {
-      var asked = sel.plan, c = f.cc.readOnly ? '' : f.cc.value.trim(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return;
-      return (signed ? WJ.rpc : WJ.pub)('wj_quote', {p_plan: asked, p_code: c}).then(function (r) { if (asked !== sel.plan) return; if (r.error) msg.textContent = r.error; else if (r.agency) { sel.code = ''; sel.join = {prices: r.prices, code: r.code || ''}; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').className = 'msg ok'; app.querySelector('.msg').textContent = 'تم تطبيق سعر الوكالة، ويُحفظ على بريدك بعد أول دفعة.'; } else if (auto()) { f.cc.value = sel.code = ''; msg.textContent = 'كود الخصم للدفع مرة واحدة، فلا يُحسب مع التجديد التلقائي.'; } else { price(r.off); msg.className = 'msg ok'; msg.textContent = 'تم تطبيق كود الخصم.'; } });
+      var asked = sel.plan, c = f.cc.readOnly ? '' : f.cc.value.trim(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return mount();
+      return (signed ? WJ.rpc : WJ.pub)('wj_quote', {p_plan: asked, p_code: c}).then(function (r) { if (asked !== sel.plan) return; if (r.error) msg.textContent = r.error; else if (r.agency) { sel.code = ''; sel.join = {prices: r.prices, code: r.code || ''}; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').className = 'msg ok'; app.querySelector('.msg').textContent = 'تم تطبيق سعر الوكالة، ويُحفظ على بريدك بعد أول دفعة.'; } else if (auto()) { f.cc.value = sel.code = ''; msg.textContent = 'كود الخصم للدفع مرة واحدة، فلا يُحسب مع التجديد التلقائي.'; mount(); } else { price(r.off); msg.className = 'msg ok'; msg.textContent = 'تم تطبيق كود الخصم.'; mount(); } });
     }
     function cancel() { sel.join = null; sel.code = ''; if (f.em) sel.mail = f.em.value.trim(); pick(m); app.querySelector('.msg').textContent = 'أُلغي كود الوكالة، والسعر الآن هو السعر الرسمي.'; app.querySelector('.msg').className = 'msg ok'; }
     function apply() { WJ.press(q('.coupon .btn'), msg, quote); }
-    price(); label(); if (sel.code) apply();
+    // signed in: the real payment buttons stand on this very page in place of «continue», made again whenever the price changes. #go stays for guests, for the transfer, and for when the frame cannot open.
+    function unmount() { turn++; if (co) co.destroy(); co = null; q('#pf').hidden = true; q('#go').hidden = false; }
+    function mount() {
+      unmount(); if (!signed || sel.way === 'bank') return;
+      var n = turn, now = function () { return n === turn && f.isConnected; }, no = function (t) { if (now()) { unmount(); msg.className = 'msg'; msg.textContent = t; } };
+      q('#go').hidden = true; q('#pf').hidden = false; q('#pf').innerHTML = '<p class="wait">نجهّز الدفع…</p>'; sel.renew = auto();
+      Promise.resolve(asked1).then(function () { return now() && WJ.card({do: 'new', plan: sel.plan, code: joined() ? sel.join.code : f.cc.value.trim(), renew: sel.renew}); }).then(function (r) {
+        if (!r) return; if (r.error) return no(r.error);
+        return sdk().then(function () { if (now()) co = window.Stream.Checkout({paymentLink: r.url, container: q('#pf'), maxHeightPx: 1400}); }, function () { no(''); });
+      }).catch(function (e) { if (e.out) return start(); no(WJ.ar(e.message || '')); });
+    }
+    price(); label(); if (sel.code) apply(); else mount();
+    f.cc.addEventListener('input', function () { if (f.cc.value.trim()) unmount(); else apply(); });   // a code typed and not applied yet: no paying the full price by mistake
     if (back === 'no') { back = ''; history.replaceState(null, '', location.pathname); say = 'لم تكتمل عملية الدفع، ولم يُفعَّل أي اشتراك. حاول مرة أخرى أو اختر وسيلة أخرى.'; }
     if (say) msg.textContent = say;
     q('.coupon .btn').onclick = function () { f.cc.readOnly ? cancel() : apply(); };
     f.cc.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
-    f.addEventListener('change', function (e) { if (e.target.name === 'plan') { sel.plan = e.target.value; price(); label(); if (f.cc.value.trim()) apply(); } if (e.target.name === 'way') { sel.way = e.target.value; label(); apply(); } if (e.target.id === 'rn') { sel.renew = f.rn.checked; label(); apply(); } });
+    f.addEventListener('change', function (e) { if (e.target.name === 'plan') { sel.plan = e.target.value; price(); label(); apply(); } if (e.target.name === 'way') { sel.way = e.target.value; label(); apply(); } if (e.target.id === 'rn') { sel.renew = f.rn.checked; label(); apply(); } });
     f.onsubmit = function (e) { e.preventDefault(); WJ.press(q('#go'), msg, function () {
       msg.className = 'msg'; sel.renew = auto(); sel.code = f.cc.readOnly ? '' : f.cc.value.trim();   // a typed code is never dropped in silence: the server refuses a bad one
       if (signed) return pay1().then(function (t) { if (t) msg.textContent = t; });
@@ -163,15 +175,14 @@
   }
   // the card fields open inside our page (StreamPay's frame: the card never touches our code); if the script cannot load, their own page opens instead
   function inside(url) {
-    var go = function () { location.href = url; };
-    var open = function () {
+    sdk().then(function () {
       var b = box('<h1>أكمل الدفع</h1><p class="sub">ادفع بمحفظة جوالك بضغطة واحدة، أو اكتب بيانات بطاقتك. بياناتك محمية لدى ستريم باي، ولا تصل إلينا.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
       window.Stream.Checkout({paymentLink: url, container: '#sc', maxHeightPx: 1400}); top_();
       b.querySelector('[data-back]').onclick = function () { shown = ''; start(); };
-    };
-    if (window.Stream && window.Stream.Checkout) return open();
-    var s = document.createElement('script'); s.src = 'stream-embed.js'; s.onload = open; s.onerror = go; document.head.appendChild(s);
+    }, function () { location.href = url; });
   }
+  var turn = 0, co = null, asked1 = null;   // the frame on the first page: which try it is, and the frame itself
+  function sdk() { return new Promise(function (ok, no) { if (window.Stream && window.Stream.Checkout) return ok(); var s = document.createElement('script'); s.src = 'stream-embed.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function top_() { scrollTo(0, 0); if (app.closest('dialog')) app.closest('dialog').scrollTo(0, 0); }
   function verified() {
     box('<div class="mid">' + icon('wait', '') + '<h1>لحظة…</h1><p class="sub">نجهّز طلبك.</p></div>'); shown = '';
