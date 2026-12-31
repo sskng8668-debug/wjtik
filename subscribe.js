@@ -84,14 +84,14 @@
     };
   }
 
-  // «ways» = how he pays; the wallets are shown to everybody and open only on the devices that have them
-  var phone = /Android/i.test(navigator.userAgent), sel = {plan: '', way: 'card', code: (qs.get('code') || '').slice(0, 30), mail: '', renew: qs.get('renew') === '1'};
+  // «ways» = how he pays
+  var sel = {plan: '', way: 'card', code: (qs.get('code') || '').slice(0, 30), mail: '', renew: qs.get('renew') === '1'};
   function logos(l) { return '<span class="marks" aria-hidden="true">' + l.map(function (n) { return '<img src="img/pay/' + n + '.svg" alt="" width="46" height="29">'; }).join('') + '</span>'; }
   function ways(m) {
     var has = String(m.methods || '').split(','), on = function (k) { return m.card_on && has.indexOf(k) >= 0; }, l = [];
-    if (on('card')) l.push({id: 'card', name: 'بطاقة بنكية', sub: on('intl') ? 'محلية ودولية' : 'ائتمانية أو مدى', marks: ['mada', 'visa', 'master'].concat(on('amex') ? 'amex' : []), ok: true});
-    if (on('apple')) l.push({id: 'apple', name: 'أبل باي', sub: 'متاح على أجهزة أبل', marks: ['apple'], ok: !!window.ApplePaySession});
-    if (on('samsung')) l.push({id: 'samsung', name: 'سامسونج باي', sub: 'متاح على جوالات سامسونج', marks: ['samsung'], ok: phone});
+    // one choice for all of them: Apple and Samsung open their sheet only from their own button, which is in the payment frame. A button of ours before it would be a second press.
+    var marks = (on('apple') ? ['apple'] : []).concat(on('samsung') ? 'samsung' : [], on('card') ? ['mada', 'visa', 'master'] : [], on('amex') ? 'amex' : []);
+    if (marks.length) l.push({id: 'card', name: 'دفع إلكتروني', sub: 'بالمحفظة أو البطاقة، ويُفعَّل فورًا', marks: marks, ok: true});
     if (m.on) l.push({id: 'bank', name: 'تحويل بنكي', sub: 'إلى حساب سعودي، ويُفعَّل بعد التحقق', marks: [], ok: true});
     return l;
   }
@@ -131,8 +131,8 @@
       if (j) f.cc.value = sel.join.code; else if (f.cc.readOnly) f.cc.value = '';   // the agency code stays in sight, with a way out of it
       f.cc.readOnly = j; q('.coupon .btn').textContent = j ? 'إلغاء الكود' : 'تطبيق'; q('[for=cc]').textContent = j ? 'كود الوكالة' : 'كود خصم (اختياري)';
       q('#cpn').hidden = !j && !!((auto() && m.agency) || joined());   // a member needs no code
-      q('#go').textContent = {card: 'ادفع الآن', apple: 'تابع إلى أبل باي', samsung: 'تابع إلى سامسونج باي', bank: 'تابع إلى التحويل البنكي'}[sel.way];
-      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تُدخل بيانات بطاقتك هنا بأمان عبر ستريم باي، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
+      q('#go').textContent = bank ? 'تابع إلى التحويل البنكي' : 'تابع إلى الدفع';
+      q('#fine').innerHTML = (bank ? 'نعرض لك رقم الحساب والمبلغ، ثم نفعّل اشتراكك بعد التحقق من وصوله.' : 'تدفع في الخطوة التالية داخل هذه الصفحة، ويُفعَّل اشتراكك فورًا.') + (auto() ? ' بمتابعتك توافق على خصم ' + money(p.price) + ' ريالًا ' + every(p.days) + ' تلقائيًا، ويمكنك إيقافه في أي وقت من «اشتراكي»، وعلى' : ' الدفعة لمرة واحدة ولا تتجدد تلقائيًا. بمتابعتك توافق على') + ' <a href="terms.html" target="_blank">الشروط</a> و<a href="refund.html" target="_blank">سياسة الاسترجاع</a>.';
     }
     function quote() {
       var asked = sel.plan, c = f.cc.readOnly ? '' : f.cc.value.trim(); sel.code = c; msg.className = 'msg'; msg.textContent = ''; price(); if (!c) return;
@@ -165,7 +165,7 @@
   function inside(url) {
     var go = function () { location.href = url; };
     var open = function () {
-      var b = box('<h1>أكمل الدفع</h1><p class="sub">بيانات بطاقتك محمية لدى ستريم باي، ولا تصل إلينا.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
+      var b = box('<h1>أكمل الدفع</h1><p class="sub">ادفع بمحفظة جوالك بضغطة واحدة، أو اكتب بيانات بطاقتك. بياناتك محمية لدى ستريم باي، ولا تصل إلينا.</p><div class="frame" id="sc"></div><button type="button" class="link" data-back>رجوع</button>');
       window.Stream.Checkout({paymentLink: url, container: '#sc', maxHeightPx: 1400}); top_();
       b.querySelector('[data-back]').onclick = function () { shown = ''; start(); };
     };

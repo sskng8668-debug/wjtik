@@ -75,3 +75,5 @@
 @media (prefers-reduced-motion:reduce){.sheet[open]{animation:none}}
 
 .frame{margin:20px 0 6px;border-radius:16px;overflow:hidden;background:#fafafa}
+.frame .stream-embed-loader{background:#fafafa}.frame .stream-embed-loader-mark{display:none}
+@media (max-width:560px){.pay .ways label:has(img:nth-child(4)){flex-wrap:wrap}.ways .marks:has(img:nth-child(4)){flex-basis:100%;padding-inline-start:30px}}
