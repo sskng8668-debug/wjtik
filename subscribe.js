@@ -42,7 +42,7 @@
     var st = o && o.status, key = st + (o && o.id);
     if (st === 'sent') timer = setTimeout(poll, 20000);
     if (key === shown) return; shown = key;
-    if (st === 'open') return pay(m);
+    if (st === 'open' && back !== 'no') return pay(m);   // a refused card: back to the payment, not to a transfer he had left open
     if (st === 'sent') return wait(o);
     if (st === 'paid' && Date.now() - new Date(o.decided_at) < 864e5) return done(m);
     if (st === 'rejected') return refused(o);
@@ -85,7 +85,8 @@
   }
 
   // «ways» = how he pays
-  var sel = {plan: '', way: 'card', code: (qs.get('code') || '').slice(0, 30), mail: '', renew: qs.get('renew') === '1'};
+  var sel = {plan: '', way: 'card', code: (qs.get('code') || (back === 'no' && kept()) || '').slice(0, 120), mail: '', renew: qs.get('renew') === '1'};
+  function kept(c) { try { if (c == null) return sessionStorage['wjtik.code']; sessionStorage['wjtik.code'] = c; } catch (e) {} }   // the bank's page takes him away and back: his code must not be lost
   function logos(l) { return '<span class="marks" aria-hidden="true">' + l.map(function (n) { return '<img src="img/pay/' + n + '.svg" alt="" width="46" height="29">'; }).join('') + '</span>'; }
   function ways(m) {
     var has = String(m.methods || '').split(','), on = function (k) { return m.card_on && has.indexOf(k) >= 0; }, l = [];
@@ -102,10 +103,14 @@
     if (!plans.length) return WJ.pub('wj_plans').then(function (p) { if (!p.length) throw {}; plans = p; pick(m, say); }).catch(fail);
     // a member of the agency (or whoever has just typed its code): the plans at its prices. The server counts it again.
     var ag = m.agency || sel.join, P = plans.map(function (p) { return ag && ag.prices[p.id] < p.price ? Object.assign({}, p, {price: ag.prices[p.id], was: p.price}) : p; });
+    if (back === 'no') { back = ''; refusedCard = true; history.replaceState(null, '', location.pathname); }
+    var old = m.order && m.order.status === 'open' && m.bank && m.order;
     var signed = WJ.signed(), active = m.sub && new Date(m.sub.expires_at) > new Date();
     if (!plans.some(function (p) { return p.id === sel.plan; })) sel.plan = plans.some(function (p) { return p.id === want; }) ? want : plans[0].id;
     if (!W.some(function (w) { return w.ok && w.id === sel.way; })) sel.way = W.filter(function (w) { return w.ok; })[0].id;
     var b = box('<form class="co"><div class="co-a"><h1>' + (active ? 'جدّد اشتراكك' : 'اشترك في WJ Tik') + '</h1><p class="sub">' + (active ? 'بقي لك ' + dayWord(daysLeft(m)) + '، وتُضاف إليها الأيام الجديدة.' : 'اشتراك واحد يفتح لك جميع البرامج.') + '</p>' +
+      (refusedCard ? '<p class="note" role="alert"><b>لم تكتمل عملية الدفع</b> لم يُفعَّل أي اشتراك. حاول مرة أخرى أو اختر وسيلة أخرى.</p>' : '') +
+      (old ? '<p class="note"><b>لديك طلب تحويل بنكي لم يكتمل</b> رقم ' + old.id + ' بمبلغ ' + Number(old.amount).toFixed(2) + ' ريال. <button type="button" class="link" data-old>أكمل التحويل</button></p>' : '') +
       '<fieldset class="pick" aria-label="الاشتراك">' + P.map(function (p) { return '<label><input type="radio" name="plan" value="' + esc(p.id) + '"' + (p.id === sel.plan ? ' checked' : '') + '>' + esc(p.name) + '<b>' + money(p.price) + '</b><small>' + (p.was ? 'سعر الوكالة <s>' + money(p.was) + '</s>' : 'ريال · ' + p.days + ' يوم') + '</small></label>'; }).join('') + '</fieldset>' +
       (signed ? '<p class="lb">البريد الإلكتروني</p><div class="me"><span dir="ltr">' + esc(WJ.email()) + '</span><button type="button" data-out>تغيير</button></div>'
         : '<label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="email" required maxlength="120" placeholder="name@example.com" aria-describedby="eh"><p class="hint" id="eh">اكتب البريد الذي تدخل به إلى البرنامج، فالاشتراك يُفعَّل عليه.</p>') +
@@ -148,7 +153,7 @@
     function mount() {
       unmount(); if (!signed || sel.way === 'bank') return;
       var n = turn, now = function () { return n === turn && f.isConnected; }, no = function (t) { if (now()) { unmount(); msg.className = 'msg'; msg.textContent = t; } };
-      q('#go').hidden = true; q('#pf').hidden = false; q('#pf').innerHTML = '<p class="wait">نجهّز الدفع…</p>'; sel.renew = auto();
+      q('#go').hidden = true; q('#pf').hidden = false; q('#pf').innerHTML = '<p class="wait">نجهّز الدفع…</p>'; sel.renew = auto(); kept(joined() ? sel.join.code : typed());
       Promise.resolve(asked1).then(function () { return now() && WJ.card({do: 'new', plan: sel.plan, code: joined() ? sel.join.code : typed(), renew: sel.renew}); }).then(function (r) {
         if (!r) return; if (r.error) return no(r.error);
         return sdk().then(function () { if (now()) co = fill(q('#pf'), r.url); }, function () { no(''); });
@@ -157,7 +162,7 @@
     price(); label(); if (sel.code) apply(); else mount();
     f.tt.addEventListener('input', unmount); f.tt.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } }; q('#tk .btn').onclick = apply;
     f.cc.addEventListener('input', function () { q('#tk').hidden = true; f.tt.value = ''; if (f.cc.value.trim()) unmount(); else apply(); });   // a code typed and not applied yet: no paying the full price by mistake
-    if (back === 'no') { back = ''; history.replaceState(null, '', location.pathname); say = 'لم تكتمل عملية الدفع، ولم يُفعَّل أي اشتراك. حاول مرة أخرى أو اختر وسيلة أخرى.'; }
+    if (old) q('[data-old]').onclick = function () { unmount(); pay(m); top_(); };
     if (say) msg.textContent = say;
     q('.coupon .btn').onclick = function () { f.cc.readOnly ? cancel() : apply(); };
     f.cc.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
@@ -185,7 +190,7 @@
       b.querySelector('[data-back]').onclick = function () { shown = ''; start(); };
     }, function () { location.href = url; });
   }
-  var turn = 0, co = null, asked1 = null, full = false;   // the frame on the first page: which try it is, and the frame itself
+  var turn = 0, co = null, asked1 = null, full = false, refusedCard = false;   // the frame on the first page: which try it is, and the frame itself
   // StreamPay's frame in our own look: pay.css turns it dark, and only the wallets' buttons (its first 122 px) show until he chooses the card.
   // shortcut: 122 px is where their «or pay by card» line starts today; if they move things, change .pw in pay.css (the card button always shows everything)
   function fill(el, url) {
@@ -245,8 +250,8 @@
     var o = m.order, k = m.bank, b = box('<h1>حوّل المبلغ</h1><p class="sub">طلب رقم ' + o.id + ' · ' + esc(o.name) + ' · ' + o.days + ' يوم</p>' +
       '<div class="amt"><b>' + Number(o.amount).toFixed(2) + ' <small>ريال</small></b><p>حوّله بالضبط مع الهللات، لأنها تعرّفنا على حوالتك.</p><button type="button" class="cp" data-copy="' + Number(o.amount).toFixed(2) + '">نسخ</button></div>' + slow('يُفعَّل اشتراكك بعد وصول المبلغ.') +
       '<dl class="sum"><div><dt>البنك</dt><dd>' + esc(k.name) + '</dd></div><div><dt>اسم الحساب</dt><dd>' + esc(k.holder) + '</dd></div><div><dt>الآيبان</dt><dd class="iban"><span dir="ltr">' + esc(k.iban) + '</span><button type="button" class="cp" data-copy="' + esc(k.iban) + '">نسخ</button></dd></div></dl>' +
-      '<p class="sub" style="margin:16px 0 0">الطلب محجوز لك حتى ' + new Date(o.expires_at).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'}) + '. بعد التحويل، تابع هنا:</p>' + sentForm(o) + '<button type="button" class="link" data-new>غيّر الباقة</button>' + who());
-    bindSent(b, o); b.querySelector('[data-new]').onclick = function () { shown = ''; pick(m); };
+      '<p class="sub" style="margin:16px 0 0">الطلب محجوز لك حتى ' + new Date(o.expires_at).toLocaleString('ar-SA-u-ca-gregory-nu-latn', {weekday: 'long', hour: 'numeric', minute: '2-digit'}) + '. بعد التحويل، تابع هنا:</p>' + sentForm(o) + '<button type="button" class="btn btn--line" data-new>غيّر الباقة أو وسيلة الدفع</button>' + who());
+    bindSent(b, o); b.querySelector('[data-new]').onclick = function () { sel.way = 'card'; mine().then(function (n) { shown = ''; pick(n); top_(); }, fail); };   // asked again: a new order's answer does not say whether the card is on
   }
   function spam(lead) { return '<p class="note"><b>' + lead + '</b> إذا لم تجده في الوارد، فتحقق من مجلد الرسائل غير المرغوب فيها (Spam) واضغط «ليس بريدًا غير مرغوب فيه» لتصلك رسائلنا القادمة.</p>'; }
   function wait(o) { box('<div class="mid">' + icon('wait', '') + '<h1>طلبك قيد المراجعة</h1><p class="sub">نتحقق من وصول <b>' + Number(o.amount).toFixed(2) + ' ريال</b> باسم <b>' + esc(o.sender) + '</b>، ثم يُفعَّل اشتراكك ويصلك بريد إلكتروني. التحقق يدوي وقد يستغرق وقتًا، ويمكنك إغلاق الصفحة.</p>' + slow('لا تحوّل مرة أخرى، فطلبك محفوظ.') + spam('سيصلك بريد إلكتروني من WJ Tik عند التفعيل.') + '<p class="sub">رقم الطلب: ' + o.id + '</p><a class="btn btn--line" href="' + DC + '" target="_blank" rel="noopener">تواصل على الديسكورد</a>' + who() + '</div>'); }

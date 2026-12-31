@@ -83,3 +83,4 @@
 .frame .stream-embed-loader{background:#171d2b}.frame .stream-embed-loader-mark{display:none}.frame .stream-embed-loader-ring{border-color:rgba(255,255,255,.12);border-top-color:var(--orange)}
 .pay .ways label:has(img:nth-child(4)){flex-wrap:wrap}.ways .marks:has(img:nth-child(4)){flex-basis:100%;padding-inline-start:32px}.ways .frame{margin:0}
 #go[hidden],.frame[hidden]{display:none}.frame .wait{margin:0;padding:48px 16px;text-align:center}
+.co-a .note{margin-bottom:16px}.co-a .note .link{display:inline-block;margin:0 6px 0 0}
